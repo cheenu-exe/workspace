@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { HealthProvider, Status } from "./status";
 import { ToolWorkspace } from "./tool-workspace";
 import { themes, parseTheme, type WorkspaceTheme } from "../lib/workspace-theme";
@@ -116,7 +117,7 @@ function Shell() {
   const sidebar = (
     <aside className={`workspace-sidebar ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "is-mobile-open" : ""}`}>
       <div className="brand-row">
-        <div className="brand-mark">C<span>.</span></div>
+        <div className="brand-mark workspace-logo" title="Cheenu’s Workspace"><Image src="/workspace-logo.webp" alt="Cheenu’s Workspace logo" width={34} height={34} unoptimized priority /></div>
         {!collapsed && <div className="brand-copy"><strong>Cheenu&apos;s Workspace</strong><span>PERSONAL TOOLKIT</span></div>}
         <button className="sidebar-close icon-button" type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><Icon name="close" /></button>
       </div>
@@ -136,7 +137,7 @@ function Shell() {
       </div>
 
       <div className="sidebar-bottom">
-        <div className="profile-chip"><div className="avatar">C</div>{!collapsed && <div className="profile-copy"><strong>Personal workspace</strong><span>Browser-local data</span></div>}</div>
+        <div className="profile-chip"><div className="avatar workspace-logo"><Image src="/workspace-logo.webp" alt="" width={30} height={30} unoptimized /></div>{!collapsed && <div className="profile-copy"><strong>Personal workspace</strong><span>Browser-local data</span></div>}</div>
         <button className="collapse-button" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}><Icon name="chevron" />{!collapsed && <span>Collapse sidebar</span>}</button>
       </div>
     </aside>
@@ -156,7 +157,7 @@ function Shell() {
             <button ref={searchTrigger} className="search-trigger" type="button" aria-label="Search workspace" onClick={() => setSearchOpen(true)}><Icon name="search" /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <span className="topbar-divider" />
             <ThemeControl theme={theme} onChange={setTheme} />
-            <div className="topbar-avatar" title="Personal workspace">C</div>
+            <div className="topbar-avatar workspace-logo" title="Personal workspace"><Image src="/workspace-logo.webp" alt="Personal workspace" width={29} height={29} unoptimized /></div>
           </div>
         </header>
 

@@ -4,6 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Cheenu's Workspace",
+  icons: { icon: { url: "/workspace-logo.webp", type: "image/webp" }, apple: { url: "/workspace-logo.webp" } },
   robots: { index: false, follow: false },
 };
 
