@@ -132,10 +132,6 @@ async def run_scan(job_id: str, target: str, timeout: int):
             "-nointeractive",
             "-maxtime",
             f"{timeout}s",
-            "-output",
-            "-",
-            "-Format",
-            "txt",
         ]
         try:
             process = await asyncio.create_subprocess_exec(
