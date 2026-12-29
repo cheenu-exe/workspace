@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Status } from "./status";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { HealthProvider, Status } from "./status";
 
 type IconName =
   | "grid" | "layers" | "terminal" | "shield" | "plug" | "settings"
@@ -44,22 +44,40 @@ function ThemeControl({ theme, onToggle }: { theme: "dark" | "light"; onToggle: 
 }
 
 export function WorkspaceShell() {
+  return <HealthProvider><Shell /></HealthProvider>;
+}
+
+function Shell() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [active, setActive] = useState("Overview");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [themeLoaded, setThemeLoaded] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("workspace-theme");
-    if (saved === "light" || saved === "dark") setTheme(saved);
+    try {
+      const saved = window.localStorage.getItem("workspace-theme");
+      if (saved === "light" || saved === "dark") setTheme(saved);
+    } catch { /* Storage can be blocked by browser settings. */ }
+    setThemeLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!themeLoaded) return;
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("workspace-theme", theme);
-  }, [theme]);
+    try { window.localStorage.setItem("workspace-theme", theme); } catch { /* Preference stays in memory. */ }
+  }, [theme, themeLoaded]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (searchOpen && !dialog.open) dialog.showModal();
+    if (!searchOpen && dialog.open) dialog.close();
+  }, [searchOpen]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -113,7 +131,7 @@ export function WorkspaceShell() {
 
       <div className="sidebar-bottom">
         <div className="profile-chip"><div className="avatar">C</div>{!collapsed && <div className="profile-copy"><strong>Personal workspace</strong><span>Single-user environment</span></div>}</div>
-        <button className="collapse-button" type="button" onClick={() => setCollapsed((value) => !value)}><Icon name="chevron" />{!collapsed && <span>Collapse sidebar</span>}</button>
+        <button className="collapse-button" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}><Icon name="chevron" />{!collapsed && <span>Collapse sidebar</span>}</button>
       </div>
     </aside>
   );
@@ -125,11 +143,11 @@ export function WorkspaceShell() {
       <div className="workspace-main">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="mobile-menu icon-button" type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Icon name="menu" /></button>
+            <button className="mobile-menu icon-button" type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Icon name="menu" /></button>
             <div className="breadcrumb"><span>Workspace</span><Icon name="chevron" size={14}/><strong>{active}</strong></div>
           </div>
           <div className="topbar-actions">
-            <button className="search-trigger" type="button" onClick={() => setSearchOpen(true)}><Icon name="search" /><span>Search workspace</span><kbd>⌘ K</kbd></button>
+            <button ref={searchTrigger} className="search-trigger" type="button" aria-label="Search workspace" onClick={() => setSearchOpen(true)}><Icon name="search" /><span>Search workspace</span><kbd>⌘ K</kbd></button>
             <span className="topbar-divider" />
             <ThemeControl theme={theme} onToggle={() => setTheme((value) => value === "dark" ? "light" : "dark")} />
             <div className="topbar-avatar" title="Personal workspace">C</div>
@@ -149,11 +167,11 @@ export function WorkspaceShell() {
                 <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/><div className="core-node"><span>C.</span></div><div className="orbit-node node-a"><Icon name="terminal" size={17}/></div><div className="orbit-node node-b"><Icon name="shield" size={17}/></div><div className="orbit-node node-c"><Icon name="layers" size={17}/></div></div>
               </section>
 
-              <div className="section-heading"><div><h2>System status</h2><p>Live connection checks for your workspace.</p></div><span className="live-label"><i/> LIVE</span></div>
+              <div className="section-heading"><div><h2>System status</h2><p>Live connection checks for your workspace.</p></div></div>
               <section className="status-grid">
-                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="activity"/></span><span className="status-tag">API</span></div><h3>Backend service</h3><Status/><a href="https://cheenus-workspace-api-ozh0.onrender.com/api/health" target="_blank" rel="noreferrer">View health endpoint <Icon name="arrow" size={13}/></a></article>
-                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="layers"/></span><span className="status-tag">DATABASE</span></div><h3>Data layer</h3><p className="status-description">Connected through the backend service health check.</p><span className="status-footnote"><i/> Managed PostgreSQL</span></article>
-                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="plug"/></span><span className="status-tag">FRONTEND</span></div><h3>Web application</h3><p className="status-description">This workspace is being served from its production deployment.</p><span className="status-footnote"><i/> Vercel deployment</span></article>
+                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="activity"/></span><span className="status-tag">API</span></div><h3>Backend service</h3><Status service="backend"/><a href="/api/health" target="_blank" rel="noreferrer">View health endpoint <Icon name="arrow" size={13}/></a></article>
+                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="layers"/></span><span className="status-tag">DATABASE</span></div><h3>Data layer</h3><Status service="database"/></article>
+                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="plug"/></span><span className="status-tag">FRONTEND</span></div><h3>Web application</h3><p className="status-description">This page loaded successfully.</p></article>
               </section>
 
               <div className="section-heading quick-heading"><div><h2>Workspace areas</h2><p>Navigation is ready. Feature modules will arrive in later phases.</p></div></div>
@@ -161,6 +179,15 @@ export function WorkspaceShell() {
                 {navigation.slice(1).map((item) => <button type="button" key={item.label} className="area-card" onClick={() => selectPage(item.label)}><span className="area-icon"><Icon name={item.icon}/></span><span className="area-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="area-arrow"><Icon name="arrow" size={15}/></span></button>)}
               </section>
             </>
+          ) : active === "Settings" ? (
+            <section className="placeholder-page">
+              <h1>Settings</h1>
+              <p>Appearance preferences are stored in this browser.</p>
+              <div className="phase-note"><strong>Appearance</strong><div className="theme-options">
+                <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
+                <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
+              </div></div>
+            </section>
           ) : (
             <section className="placeholder-page">
               <div className="placeholder-icon"><Icon name={current.icon} size={25}/></div>
@@ -173,7 +200,15 @@ export function WorkspaceShell() {
         </main>
       </div>
 
-      {searchOpen && <div className="command-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}><section className="command-dialog" role="dialog" aria-modal="true" aria-label="Search workspace"><div className="command-input"><Icon name="search"/><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Jump to a workspace area..." /><kbd>ESC</kbd></div><p className="command-label">NAVIGATION</p><div className="command-results">{filteredNavigation.length ? filteredNavigation.map((item) => <button type="button" key={item.label} onClick={() => selectPage(item.label)}><Icon name={item.icon}/><span>{item.label}</span><Icon name="arrow" size={14}/></button>) : <p className="no-results">No matching areas.</p>}</div><div className="command-footer"><span><Icon name="command" size={13}/> Quick navigation</span><span>ESC to close</span></div></section></div>}
+      <dialog ref={dialogRef} className="command-dialog" aria-label="Search workspace"
+        onClose={() => { setSearchOpen(false); setQuery(""); searchTrigger.current?.focus(); }}
+        onClick={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}>
+        <div className="command-input"><Icon name="search"/><input autoFocus aria-label="Search workspace areas" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Jump to a workspace area..." onKeyDown={(event) => {
+          if (event.key === "Enter" && filteredNavigation[0]) selectPage(filteredNavigation[0].label);
+        }}/><button type="button" className="icon-button" aria-label="Close search" onClick={() => setSearchOpen(false)}><Icon name="close"/></button></div>
+        <p className="command-label">NAVIGATION</p><div className="command-results">{filteredNavigation.length ? filteredNavigation.map((item) => <button type="button" key={item.label} onClick={() => selectPage(item.label)}><Icon name={item.icon}/><span>{item.label}</span><Icon name="arrow" size={14}/></button>) : <p className="no-results" role="status">No matching areas.</p>}</div>
+        <div className="command-footer"><span><Icon name="command" size={13}/> Quick navigation</span><span>ESC to close</span></div>
+      </dialog>
     </div>
   );
 }

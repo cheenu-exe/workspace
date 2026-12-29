@@ -248,3 +248,22 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .hero-copy { width: 94%; }
   .hero-copy h2 { font-size: 25px; }
 }
+
+/* Health states and accessible search controls */
+.health-refresh, .theme-options button {
+  margin-top: 12px; padding: 7px 10px; border: 1px solid var(--border-strong);
+  border-radius: 6px; color: var(--foreground); background: var(--surface-soft);
+  font-size: 12px;
+}
+.health-refresh:disabled { opacity: .65; cursor: wait; }
+.theme-options { display: flex; gap: 8px; }
+.theme-options button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.status-card h3 { font-size: 14px; }
+.status-card [role="status"], .status-description, .status-card a { font-size: 12px; }
+dialog.command-dialog { position: fixed; margin: 15vh auto auto; padding: 0; color: var(--foreground); max-height: 75vh; overflow: auto; }
+dialog.command-dialog::backdrop { background: rgba(0,0,0,.58); backdrop-filter: blur(5px); }
+.command-input input, .command-results button { font-size: 14px; }
+@media (max-width: 760px) {
+  .workspace-sidebar:not(.is-mobile-open) { visibility: hidden; }
+  .workspace-sidebar.is-mobile-open { visibility: visible; }
+}

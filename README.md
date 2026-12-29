@@ -2,8 +2,9 @@
 
 Private, single-user cloud workspace for running reviewed software utilities.
 
-**Status: Phase 1 of 8 (foundation).** There is no authentication yet, and the only
-endpoints are health checks. See [docs/architecture.md](docs/architecture.md).
+**Status: Foundation and workspace shell; authentication is not implemented.**
+The only backend endpoints are health checks. Do not use this deployment for private
+data yet. See [architecture](docs/architecture.md) and [implementation checkpoint](docs/roadmap-status.md).
 
 ## Local development
 
