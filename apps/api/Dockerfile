@@ -2,8 +2,18 @@
 FROM python:3.13-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/apps/api
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends nikto ca-certificates \
+
+# Nikto is not available in the configured Debian trixie package sources.
+# Install the upstream project and its Perl TLS dependencies instead.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates git perl libnet-ssleay-perl libio-socket-ssl-perl \
+    && git clone --depth 1 https://github.com/sullo/nikto.git /opt/nikto \
+    && ln -s /opt/nikto/program/nikto.pl /usr/local/bin/nikto \
+    && chmod +x /opt/nikto/program/nikto.pl \
+    && perl /opt/nikto/program/nikto.pl -Version \
+    && apt-get purge -y --auto-remove git \
     && rm -rf /var/lib/apt/lists/*
+
 COPY apps/api/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY alembic.ini ./
