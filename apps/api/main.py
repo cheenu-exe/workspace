@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from core.config import get_settings
 from database.session import get_engine
+from services.nikto import router as nikto_router
 
 VERSION = "0.1.0"
 log = structlog.get_logger()
@@ -11,8 +12,6 @@ log = structlog.get_logger()
 settings = get_settings()
 production = settings.app_env == "production"
 
-# No CORS middleware on purpose: the browser only reaches this API through the
-# frontend's same-origin /api rewrite, so cross-origin access stays denied.
 app = FastAPI(
     title="Cheenu's Workspace API",
     version=VERSION,
@@ -20,6 +19,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None if production else "/api/openapi.json",
 )
+app.include_router(nikto_router)
 
 
 @app.get("/api/health")
@@ -34,7 +34,6 @@ def ready(response: Response) -> dict[str, str]:
         with get_engine().connect() as connection:
             connection.execute(text("SELECT 1"))
     except Exception as error:
-        # Log only the type: connection errors can echo the host and username.
         log.warning("database_unreachable", error=type(error).__name__)
         response.status_code = 503
         return {"database": "unreachable"}

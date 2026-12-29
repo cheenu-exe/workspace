@@ -48,3 +48,21 @@ deploying data-bearing features.
 ## Toolkit-first navigation
 
 See [toolkit scope](toolkit-scope.md) for the manual registry, checked operations, browser-local persistence, and limitations.
+
+
+## Nikto milestone (feature/nikto-workspace)
+
+- Added a dedicated Nikto workspace under Web Security with target entry, runtime selection, status polling, parsed observations, raw output, and JSON/text report downloads.
+- Extended the existing FastAPI service with a bounded asynchronous Nikto runner and installed the Nikto package in the existing API Docker image.
+- The runner requires an exact hostname allowlist, rejects hosts resolving to non-public IPs, uses a fixed argument vector (no shell), caps runtime/output, and limits concurrent queued/running jobs.
+- Job state and reports are currently in memory and are lost on Render restart. The API is not user-authenticated; keep the allowlist narrow. Private LAN targets are not reachable from Render by default.
+- Added initial validation/parser tests. CI and production deployment have not yet verified this branch. Merge to main is required before Render auto-deploys.
+
+
+## Nikto report workbench (frontend)
+
+- Added a Reports area to the workspace navigation with JSON/TXT import, locally persisted report list, searchable/severity-filtered findings, raw report view, split/stacked layouts, and JSON/TXT exports.
+- Added offline text/JSON parser tests and a clearly marked synthetic fixture based only on reserved example domains/IPs; no production scan results are fabricated.
+- Reused existing Ember/Cobalt/Sage theme tokens, shared workspace button styles and responsive CSS. No dependencies added.
+- Scan runner/API files are unchanged by this report workbench milestone.
+- GitHub Actions web typecheck passed; the first frontend test run caught a legacy reference-error message regression, now restored. Latest CI rerun is pending. Browser QA and production readiness remain unverified.

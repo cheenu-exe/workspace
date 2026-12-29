@@ -6,6 +6,7 @@ export const operations = {
   json: "JSON formatter",
   url: "Offline URL inspector",
   text: "Text statistics",
+  nikto: "Remote Nikto web-server scan",
 } as const;
 export type Operation = keyof typeof operations;
 export type Tool = {
