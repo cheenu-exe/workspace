@@ -1,7 +1,15 @@
 import { MAX_TOOLS, validateTool, type Tool } from "./toolkit";
 
 // Entries are deliberately added in reviewed code changes, one tool at a time.
-export const curatedTools: readonly Tool[] = [];
+export const curatedTools: readonly Tool[] = [
+  {
+    id: "nikto",
+    name: "Nikto",
+    description: "Authorized web-server scanner with findings, raw output and downloadable reports.",
+    category: "Web Security",
+    operation: "nikto",
+  },
+];
 
 // Keep browser registrations from earlier deployments visible without allowing
 // them to override definitions shipped with the application.

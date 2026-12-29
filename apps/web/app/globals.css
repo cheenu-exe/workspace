@@ -477,3 +477,32 @@ dialog.command-dialog::backdrop { background: rgba(0,0,0,.58); backdrop-filter: 
 .report-severity-high { color:var(--error); }
 .report-severity-medium { color:var(--warning); }
 .report-severity-info { color:var(--info); }
+
+/* Nikto remote scan workspace */
+.nikto-workspace { display: grid; gap: 16px; }
+.nikto-intro { display: flex; align-items: center; gap: 14px; }
+.nikto-intro h2, .nikto-panel h3 { margin: 0; font-size: 16px; }
+.nikto-intro p, .nikto-target { margin: 4px 0 0; color: var(--muted, #858585); font-size: 13px; }
+.nikto-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--surface-2, #242424); font-weight: 800; }
+.nikto-warning { padding: 12px 14px; border: 1px solid #b7791f55; border-radius: 10px; background: #b7791f12; color: var(--text, inherit); font-size: 13px; line-height: 1.5; }
+.nikto-panel { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--border, #333); border-radius: 12px; background: var(--surface, transparent); min-width: 0; }
+.nikto-panel > label, .nikto-controls label { display: grid; gap: 7px; font-size: 12px; font-weight: 650; }
+.nikto-panel input, .nikto-controls select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--border, #444); border-radius: 8px; background: var(--surface-2, transparent); color: inherit; font: inherit; }
+.nikto-controls { display: flex; align-items: end; justify-content: space-between; gap: 14px; }
+.nikto-controls label { width: min(220px, 100%); }
+.nikto-result-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.nikto-status { font-size: 12px; color: var(--muted, #888); text-transform: capitalize; }
+.nikto-summary { display: flex; gap: 30px; }
+.nikto-summary div { display: grid; gap: 3px; }
+.nikto-summary strong { font-size: 22px; }
+.nikto-summary small { color: var(--muted, #888); font-size: 11px; }
+.nikto-downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+.nikto-findings { display: grid; gap: 8px; }
+.nikto-findings article { display: flex; align-items: start; gap: 10px; padding: 10px; border: 1px solid var(--border, #333); border-radius: 8px; }
+.nikto-findings p { margin: 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.nikto-severity { flex: 0 0 auto; padding: 3px 7px; border-radius: 5px; background: #8882; font-size: 10px; text-transform: uppercase; }
+.severity-high { background: #d34a4a22; color: #e56b6b; }
+.severity-medium { background: #c18a2922; color: #d9a64c; }
+.severity-info { background: #5489bd22; color: #79a9d4; }
+.nikto-raw { max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .nikto-controls { align-items: stretch; flex-direction: column; } .nikto-controls label { width: 100%; } .nikto-controls button { width: 100%; } .nikto-panel { padding: 14px; } }

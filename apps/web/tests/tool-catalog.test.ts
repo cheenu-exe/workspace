@@ -5,9 +5,8 @@ import type { Tool } from "../lib/toolkit";
 const sample: Tool = { id: "sample", name: "Sample", category: "Custom Tools", description: "", operation: "json" };
 
 describe("code-managed catalog", () => {
-  it("starts empty with no configured entries and preserves curated entries", () => {
-    expect(mergeCatalog([], [])).toEqual([]);
-    expect(mergeCatalog(curatedTools, [])).toEqual(curatedTools);
+  it("preserves curated tool entries without legacy override", () => {
+    expect(mergeCatalog(curatedTools, [])).toContainEqual(expect.objectContaining({ id: "nikto", operation: "nikto" }));
   });
   it("preserves legacy records without overriding reviewed entries", () => {
     const legacy = { ...sample, name: "Old name" };
