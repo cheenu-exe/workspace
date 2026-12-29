@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HealthProvider, Status } from "./status";
 import { ToolWorkspace } from "./tool-workspace";
+import { themes, parseTheme, type WorkspaceTheme } from "../lib/workspace-theme";
 
 type IconName =
   | "grid" | "layers" | "terminal" | "shield" | "plug" | "settings"
@@ -43,8 +44,10 @@ const navigation: { label: string; icon: IconName; group: string }[] = [
   { label: "Settings", icon: "settings", group: "Manage" },
 ];
 
-function ThemeControl({ theme, onToggle }: { theme: "dark" | "light"; onToggle: () => void }) {
-  return <button className="icon-button" type="button" onClick={onToggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>;
+function ThemeControl({ theme, onChange }: { theme: WorkspaceTheme; onChange: (theme: WorkspaceTheme) => void }) {
+  return <select className="theme-select" aria-label="Workspace theme" value={theme} onChange={event => onChange(parseTheme(event.target.value))}>
+    {themes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+  </select>;
 }
 
 export function WorkspaceShell() {
@@ -52,7 +55,7 @@ export function WorkspaceShell() {
 }
 
 function Shell() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<WorkspaceTheme>("ember");
   const [active, setActive] = useState("Overview");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -65,7 +68,7 @@ function Shell() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("workspace-theme");
-      if (saved === "light" || saved === "dark") setTheme(saved);
+      setTheme(parseTheme(saved));
     } catch { /* Storage can be blocked by browser settings. */ }
     setThemeLoaded(true);
   }, []);
@@ -133,7 +136,7 @@ function Shell() {
       </div>
 
       <div className="sidebar-bottom">
-        <div className="profile-chip"><div className="avatar">C</div>{!collapsed && <div className="profile-copy"><strong>Personal workspace</strong><span>Single-user environment</span></div>}</div>
+        <div className="profile-chip"><div className="avatar">C</div>{!collapsed && <div className="profile-copy"><strong>Personal workspace</strong><span>Browser-local data</span></div>}</div>
         <button className="collapse-button" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}><Icon name="chevron" />{!collapsed && <span>Collapse sidebar</span>}</button>
       </div>
     </aside>
@@ -150,9 +153,9 @@ function Shell() {
             <div className="breadcrumb"><span>Workspace</span><Icon name="chevron" size={14}/><strong>{active}</strong></div>
           </div>
           <div className="topbar-actions">
-            <button ref={searchTrigger} className="search-trigger" type="button" aria-label="Search workspace" onClick={() => setSearchOpen(true)}><Icon name="search" /><span>Search workspace</span><kbd>⌘ K</kbd></button>
+            <button ref={searchTrigger} className="search-trigger" type="button" aria-label="Search workspace" onClick={() => setSearchOpen(true)}><Icon name="search" /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <span className="topbar-divider" />
-            <ThemeControl theme={theme} onToggle={() => setTheme((value) => value === "dark" ? "light" : "dark")} />
+            <ThemeControl theme={theme} onChange={setTheme} />
             <div className="topbar-avatar" title="Personal workspace">C</div>
           </div>
         </header>
@@ -163,8 +166,7 @@ function Shell() {
             <section className="tool-workspace">
               <div className="tool-heading"><div><h1>Settings</h1><p>Appearance and service connectivity</p></div></div>
               <div className="tool-panel"><header>Appearance</header><div className="theme-options">
-                <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
-                <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
+                {themes.map(item => <button key={item.id} type="button" aria-pressed={theme === item.id} onClick={() => setTheme(item.id)}><span className={`theme-swatch swatch-${item.id}`} aria-hidden="true" />{item.name}</button>)}
               </div></div>
               <h2>System status</h2><section className="status-grid">
                 <article className="status-card"><h3>Backend service</h3><Status service="backend"/></article>
@@ -172,8 +174,8 @@ function Shell() {
               </section>
             </section>
           )}
-          <footer className="workspace-footer"><span>CHEENU&apos;S WORKSPACE</span><span>LOCAL TOOLKIT</span></footer>
-        </main>
+          </main>
+        <footer className="workspace-footer"><span>Browser-local workspace</span><span>{themes.find(item => item.id === theme)?.name}</span></footer>
       </div>
 
       <dialog ref={dialogRef} className="command-dialog" aria-label="Search workspace"

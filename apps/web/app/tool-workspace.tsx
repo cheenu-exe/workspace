@@ -18,6 +18,7 @@ export function ToolWorkspace({ page, navigate }: { page: string; navigate: (pag
   const [input, setInput] = useState("");
   const [currentResult, setCurrentResult] = useState<Result | null>(null);
   const [running, setRunning] = useState(false);
+  const [stacked, setStacked] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export function ToolWorkspace({ page, navigate }: { page: string; navigate: (pag
     {warning && <p role="alert" className="tool-warning">{warning}</p>}
     <div className="tool-local-notice">Local browser workspace · No account sync yet. Avoid storing secrets or sensitive data on shared computers.</div>
     {page === "Overview" && <>
-      <div className="tool-heading"><div><h1>Your toolkit</h1><p>Browse and use reviewed local utilities.</p></div></div>
+      <div className="tool-heading"><div><h1>Overview</h1></div></div>
       <div className="tool-metrics">
         <button onClick={() => navigate("All Tools")}><small>Registered tools</small><strong>{tools.length}</strong></button>
         <button onClick={() => navigate("History")}><small>Recorded runs</small><strong>{results.length}</strong></button>
@@ -92,9 +93,9 @@ export function ToolWorkspace({ page, navigate }: { page: string; navigate: (pag
       <div className="tool-list">{filtered.length ? filtered.map(t => <button className="tool-entry" key={t.id} onClick={() => openTool(t)}><span className="tool-entry-icon">{t.operation === "reference" ? "↗" : "⌘"}</span><span><strong>{t.name}</strong><small>{t.description || operations[t.operation]}</small></span><span className="tool-entry-type">{t.category} · {t.operation === "reference" ? "Reference" : "Local"}</span><span aria-hidden>›</span></button>) : <div className="tool-empty"><strong>{search ? "No matching tools" : "No tools registered"}</strong><p>{search ? "Try another search." : "No tools have been added to this category yet."}</p></div>}</div>
     </>}
     {page === "Tool detail" && (tool ? <>
-      <div className="tool-heading"><div><h1>{tool.name}</h1><p>{tool.category} · {operations[tool.operation]}</p></div></div>
+      <div className="tool-heading"><div><h1>{tool.name}</h1><p>{tool.category} · {operations[tool.operation]}</p></div>{tool.operation !== "reference" && <div className="panel-layout" aria-label="Panel layout"><button aria-pressed={!stacked} onClick={() => setStacked(false)} type="button">Side by side</button><button aria-pressed={stacked} onClick={() => setStacked(true)} type="button">Stacked</button></div>}</div>
       {tool.description && <p className="tool-description">{tool.description}</p>}
-      {tool.operation === "reference" ? <div className="tool-empty">Reference entry. No execution is configured.</div> : <div className="tool-panels">
+      {tool.operation === "reference" ? <div className="tool-empty">Reference entry. No execution is configured.</div> : <div className={`tool-panels ${stacked ? "is-stacked" : ""}`}>
         <section className="tool-panel"><header>Input configuration</header><label htmlFor="utility-input">Text input</label><textarea id="utility-input" className="tool-input tool-editor" maxLength={INPUT_LIMIT} value={input} onChange={e => setInput(e.target.value)} placeholder="Enter text to process locally…" /><div className="tool-actions"><button className="tool-primary" disabled={running} onClick={() => void execute()}>{running ? "Running…" : "Run utility"}</button><small>{input.length} / {INPUT_LIMIT}</small></div></section>
         <section className="tool-panel"><header>Output <span>{running ? "Running" : visibleResult?.status ?? "Ready"}</span></header><pre className="tool-output tool-output-main" role="status">{visibleResult?.output || "Run the utility to view its output."}</pre>{visibleResult && <button className="tool-secondary" disabled={visibleResult.saved} onClick={() => saveResult(visibleResult)}>{visibleResult.saved ? "Saved" : "Save result"}</button>}{error && <p role="alert" className="tool-error">{error}</p>}</section>
       </div>}
