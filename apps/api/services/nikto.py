@@ -16,6 +16,17 @@ JOBS: dict[str, dict] = {}
 LOCK = asyncio.Semaphore(1)
 MAX_OUTPUT = 1_000_000
 
+DEFAULT_BLOCKED_HOSTS = {
+    "localhost",
+    "metadata",
+    "metadata.google.internal",
+    "instance-data",
+    "instance-data.ec2.internal",
+    "metadata.azure.internal",
+    "metadata.tencentyun.com",
+}
+BLOCKED_SUFFIXES = (".localhost", ".local", ".internal")
+
 
 class ScanRequest(BaseModel):
     target: str = Field(min_length=8, max_length=2048)
@@ -39,18 +50,13 @@ def validate_target(value: str) -> str:
             "Enter a valid HTTP or HTTPS URL without credentials or fragments.",
         ) from None
 
-    allowed = {
+    blocked = DEFAULT_BLOCKED_HOSTS | {
         item.strip().lower().rstrip(".")
-        for item in os.getenv("NIKTO_ALLOWED_HOSTS", "").split(",")
+        for item in os.getenv("NIKTO_BLOCKED_HOSTS", "").split(",")
         if item.strip()
     }
-    if not allowed:
-        raise HTTPException(
-            503,
-            "Nikto is not configured. Set NIKTO_ALLOWED_HOSTS on the API service.",
-        )
-    if host not in allowed:
-        raise HTTPException(403, "This hostname is not in the Nikto target allowlist.")
+    if host in blocked or any(host.endswith(suffix) for suffix in BLOCKED_SUFFIXES):
+        raise HTTPException(403, "This hostname is blocked by the Nikto target blocklist.")
 
     try:
         destination_port = port or (443 if parsed.scheme == "https" else 80)
@@ -62,15 +68,20 @@ def validate_target(value: str) -> str:
                 type=socket.SOCK_STREAM,
             )
         }
-        if not addresses or any(
-            not ipaddress.ip_address(address).is_global for address in addresses
-        ):
+        if not addresses:
+            raise HTTPException(400, "Target hostname did not resolve to an IP address.")
+        resolved = {ipaddress.ip_address(address) for address in addresses}
+        if any(not address.is_global for address in resolved):
             raise HTTPException(
                 403,
-                "Targets resolving to non-public IP addresses are blocked on this hosted runner.",
+                "Targets resolving to private, local, reserved, or link-local IP addresses are blocked.",
             )
+        if any(str(address) in blocked for address in resolved):
+            raise HTTPException(403, "This destination is blocked by the Nikto target blocklist.")
     except socket.gaierror:
         raise HTTPException(400, "Target hostname could not be resolved.") from None
+    except ValueError:
+        raise HTTPException(400, "Target hostname resolved to an invalid IP address.") from None
 
     return value.strip()
 
