@@ -421,3 +421,14 @@ dialog.command-dialog::backdrop { background: rgba(0,0,0,.58); backdrop-filter: 
 }
 @media(max-width:380px) {.breadcrumb>span,.breadcrumb>svg {display:none}.tool-metrics {grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce) {.workspace-sidebar,.workspace-main,.nav-item {transition:none}}
+
+/* The supplied artwork retains its original colors across all themes. */
+.workspace-logo {
+  background: #101010;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: none;
+  padding: 1px;
+}
+.brand-mark.workspace-logo { width: 34px; height: 34px; border-radius: 5px; }
+.workspace-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
