@@ -74,7 +74,8 @@ def validate_target(value: str) -> str:
         if any(not address.is_global for address in resolved):
             raise HTTPException(
                 403,
-                "Targets resolving to private, local, reserved, or link-local IP addresses are blocked.",
+                "Targets resolving to private, local, reserved, or link-local IP "
+                "addresses are blocked.",
             )
         if any(str(address) in blocked for address in resolved):
             raise HTTPException(403, "This destination is blocked by the Nikto target blocklist.")
