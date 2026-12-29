@@ -58,8 +58,8 @@ Names for later phases are provisional. None of these may use a `NEXT_PUBLIC_` p
 
 ## Roadmap
 
-1. Foundation — **done**
-2. Shell, navigation, themes, responsive layout
+1. Foundation — baseline CI passed; production connectivity still requires verification
+2. Shell, navigation, themes, responsive layout — partial; see [implementation checkpoint](roadmap-status.md)
 3. Passkeys, sessions, recovery codes, rate limiting, audit log
 4. Tool registry and manifest-driven forms
 5. Utilities, jobs, file handling

@@ -14,3 +14,15 @@ describe("fetchHealth", () => {
     await expect(fetchHealth(respond(502, "<html>"))).rejects.toThrow("502");
   });
 });
+
+describe("invalid health payloads", () => {
+  it("does not report an HTML success response as online", async () => {
+    await expect(fetchHealth(respond(200, "<html>"))).rejects.toThrow("200");
+  });
+  it("does not report an unexpected JSON success as online", async () => {
+    await expect(fetchHealth(respond(200, '{"status":"ok"}'))).rejects.toThrow("200");
+  });
+  it("does not mistake another status for database degradation", async () => {
+    await expect(fetchHealth(respond(500, '{"database":"unreachable"}'))).rejects.toThrow("500");
+  });
+});
