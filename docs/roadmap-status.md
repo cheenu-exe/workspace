@@ -13,9 +13,9 @@ not proof of current production connectivity.
 | 1. Foundation | Local/CI baseline established; production verification pending | FastAPI, Next.js, Postgres models, initial migration, CI, Docker, Render config and proxy exist. Verify real production frontend, backend and DB readiness. |
 | 2. Shell | Partial | Existing responsive navigation, collapsible sidebar, theme, search and overview. This change adds honest service health, manual refresh, a native modal search, real appearance settings and improved labels. Remaining: browser accessibility and responsive QA; functional modules are not delivered by navigation. |
 | 3. Authentication | Not implemented | Models exist for credentials, sessions and recovery codes. Implement WebAuthn challenge lifecycle, enrollment authorization, session and recovery APIs, abuse protection and tests before exposing private data. |
-| 4. Tool registry | Not implemented | Tool and tool-version models exist. Introduce reviewed manifests, schema validation and a narrowly scoped, safe utility interface. No arbitrary shell execution. |
-| 5. Utilities, jobs and files | Not implemented | Job and artifact models exist; no execution service, worker, storage API, file validation or cleanup yet. |
-| 6. Reports and management | Not implemented | Models and health endpoints are foundations only. No operational history, reports or persistent server-side settings APIs. |
+| 4. Tool registry | Browser-local registry implemented; account sync pending | Tool and tool-version models exist. Introduce reviewed manifests, schema validation and a narrowly scoped, safe utility interface. No arbitrary shell execution. |
+| 5. Utilities, jobs and files | Fixed browser-local utilities implemented; server execution not provided | Job and artifact models exist; no execution service, worker, storage API, file validation or cleanup yet. |
+| 6. Reports and management | Local history and explicit saved outputs implemented | Models and health endpoints are foundations only. No operational history, reports or persistent server-side settings APIs. |
 | 7. Production deployment | Partial | Render blueprint and Vercel status exist. Verify production origins, Supabase project/RLS/storage and tested backup/restore strategy. |
 | 8. Security/accessibility QA | Not complete | Baseline test checks exist. Full acceptance tests, browser QA, dependency review and deployment smoke tests remain. |
 
@@ -44,3 +44,7 @@ Production health has not been reverified. Do not treat the application as priva
 or production-ready yet: authentication is still absent. Verify production via the
 first-party frontend health path and confirm the expected Supabase project before
 deploying data-bearing features.
+
+## Toolkit-first navigation
+
+See [toolkit scope](toolkit-scope.md) for the manual registry, checked operations, browser-local persistence, and limitations.

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HealthProvider, Status } from "./status";
+import { ToolWorkspace } from "./tool-workspace";
 
 type IconName =
   | "grid" | "layers" | "terminal" | "shield" | "plug" | "settings"
@@ -30,13 +31,17 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-const navigation: { label: string; icon: IconName; group: string; description: string }[] = [
-  { label: "Overview", icon: "grid", group: "Workspace", description: "Your workspace at a glance." },
-  { label: "Applications", icon: "layers", group: "Workspace", description: "A home for your connected applications." },
-  { label: "Developer tools", icon: "terminal", group: "Build", description: "A central place for developer utilities." },
-  { label: "Security lab", icon: "shield", group: "Build", description: "Your security tooling and lab environment." },
-  { label: "Integrations", icon: "plug", group: "Manage", description: "Services and connections used by your workspace." },
-  { label: "Settings", icon: "settings", group: "Manage", description: "Workspace preferences and configuration." },
+const navigation: { label: string; icon: IconName; group: string }[] = [
+  { label: "Overview", icon: "grid", group: "Workspace" },
+  { label: "All Tools", icon: "layers", group: "Workspace" },
+  { label: "Web Security", icon: "shield", group: "Tools" },
+  { label: "Network Tools", icon: "plug", group: "Tools" },
+  { label: "Steganography", icon: "layers", group: "Tools" },
+  { label: "Custom Tools", icon: "terminal", group: "Tools" },
+  { label: "History", icon: "clock", group: "Manage" },
+  { label: "Saved Results", icon: "activity", group: "Manage" },
+  { label: "Settings", icon: "settings", group: "Manage" },
+  { label: "Add Tool", icon: "terminal", group: "Manage" },
 ];
 
 function ThemeControl({ theme, onToggle }: { theme: "dark" | "light"; onToggle: () => void }) {
@@ -98,7 +103,6 @@ function Shell() {
     () => navigation.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
     [query],
   );
-  const current = navigation.find((item) => item.label === active) ?? navigation[0];
 
   const selectPage = (label: string) => {
     setActive(label);
@@ -111,12 +115,12 @@ function Shell() {
     <aside className={`workspace-sidebar ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "is-mobile-open" : ""}`}>
       <div className="brand-row">
         <div className="brand-mark">C<span>.</span></div>
-        {!collapsed && <div className="brand-copy"><strong>Cheenu&apos;s Workspace</strong><span>PERSONAL CONSOLE</span></div>}
+        {!collapsed && <div className="brand-copy"><strong>Cheenu&apos;s Workspace</strong><span>PERSONAL TOOLKIT</span></div>}
         <button className="sidebar-close icon-button" type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><Icon name="close" /></button>
       </div>
 
       <div className="sidebar-scroll">
-        {(["Workspace", "Build", "Manage"] as const).map((group) => (
+        {(["Workspace", "Tools", "Manage"] as const).map((group) => (
           <div className="nav-group" key={group}>
             {!collapsed && <p className="nav-heading">{group}</p>}
             {navigation.filter((item) => item.group === group).map((item) => (
@@ -155,48 +159,21 @@ function Shell() {
         </header>
 
         <main className="page-content">
-          {active === "Overview" ? (
-            <>
-              <div className="page-heading">
-                <div><p className="eyebrow">PERSONAL CONSOLE <span> / </span> OVERVIEW</p><h1>Good to see you.</h1><p className="page-subtitle">Your tools, projects and connected services in one place.</p></div>
-                <div className="date-chip"><Icon name="clock" size={15}/><span>Workspace overview</span></div>
-              </div>
-
-              <section className="hero-panel">
-                <div className="hero-copy"><div className="hero-kicker"><span className="hero-dot" /> YOUR ENVIRONMENT</div><h2>A focused space<br/>to get things done.</h2><p>A single control center for the software you build, the tools you use and the systems you manage.</p><button className="hero-button" type="button" onClick={() => selectPage("Applications")}>Explore workspace <Icon name="arrow" size={15}/></button></div>
-                <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/><div className="core-node"><span>C.</span></div><div className="orbit-node node-a"><Icon name="terminal" size={17}/></div><div className="orbit-node node-b"><Icon name="shield" size={17}/></div><div className="orbit-node node-c"><Icon name="layers" size={17}/></div></div>
-              </section>
-
-              <div className="section-heading"><div><h2>System status</h2><p>Live connection checks for your workspace.</p></div></div>
-              <section className="status-grid">
-                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="activity"/></span><span className="status-tag">API</span></div><h3>Backend service</h3><Status service="backend"/><a href="/api/health" target="_blank" rel="noreferrer">View health endpoint <Icon name="arrow" size={13}/></a></article>
-                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="layers"/></span><span className="status-tag">DATABASE</span></div><h3>Data layer</h3><Status service="database"/></article>
-                <article className="status-card"><div className="status-card-top"><span className="status-icon"><Icon name="plug"/></span><span className="status-tag">FRONTEND</span></div><h3>Web application</h3><p className="status-description">This page loaded successfully.</p></article>
-              </section>
-
-              <div className="section-heading quick-heading"><div><h2>Workspace areas</h2><p>Navigation is ready. Feature modules will arrive in later phases.</p></div></div>
-              <section className="area-grid">
-                {navigation.slice(1).map((item) => <button type="button" key={item.label} className="area-card" onClick={() => selectPage(item.label)}><span className="area-icon"><Icon name={item.icon}/></span><span className="area-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="area-arrow"><Icon name="arrow" size={15}/></span></button>)}
-              </section>
-            </>
-          ) : active === "Settings" ? (
-            <section className="placeholder-page">
-              <h1>Settings</h1>
-              <p>Appearance preferences are stored in this browser.</p>
-              <div className="phase-note"><strong>Appearance</strong><div className="theme-options">
+          <div hidden={active === "Settings"}><ToolWorkspace page={active} navigate={selectPage} /></div>
+          {active === "Settings" && (
+            <section className="tool-workspace">
+              <div className="tool-heading"><div><h1>Settings</h1><p>Appearance and service connectivity</p></div></div>
+              <div className="tool-panel"><header>Appearance</header><div className="theme-options">
                 <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
                 <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
               </div></div>
-            </section>
-          ) : (
-            <section className="placeholder-page">
-              <div className="placeholder-icon"><Icon name={current.icon} size={25}/></div>
-              <p className="eyebrow">WORKSPACE AREA</p><h1>{active}</h1><p>{current.description}</p>
-              <div className="phase-note"><span>IN THE ROADMAP</span><strong>This area is scaffolded for a later phase.</strong><small>Phase 2 establishes navigation and layout. Functional modules will be added in their planned implementation phases.</small></div>
-              <button type="button" className="back-link" onClick={() => selectPage("Overview")}>← Back to overview</button>
+              <h2>System status</h2><section className="status-grid">
+                <article className="status-card"><h3>Backend service</h3><Status service="backend"/></article>
+                <article className="status-card"><h3>Data layer</h3><Status service="database"/></article>
+              </section>
             </section>
           )}
-          <footer className="workspace-footer"><span>CHEENU&apos;S WORKSPACE</span><span>FOUNDATION · PHASE 2</span></footer>
+          <footer className="workspace-footer"><span>CHEENU&apos;S WORKSPACE</span><span>LOCAL TOOLKIT</span></footer>
         </main>
       </div>
 
