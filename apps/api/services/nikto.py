@@ -1,5 +1,6 @@
 import asyncio
 import ipaddress
+import tempfile
 import os
 import re
 import shutil
@@ -125,33 +126,54 @@ async def run_scan(job_id: str, target: str, timeout: int):
             )
             return
 
-        command = [
-            binary,
-            "-host",
-            target,
-            "-nointeractive",
-            "-maxtime",
-            f"{timeout}s",
-        ]
         try:
-            process = await asyncio.create_subprocess_exec(
-                *command,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.STDOUT,
-            )
-            raw, _ = await asyncio.wait_for(
-                process.communicate(),
-                timeout=timeout + 15,
-            )
-            output = raw[:MAX_OUTPUT].decode("utf-8", errors="replace")
-            job.update(
-                status="completed" if process.returncode == 0 else "failed",
-                output=output,
-                findings=parse_findings(output),
-                exit_code=process.returncode,
-            )
-            if process.returncode != 0:
-                job["error"] = "Nikto exited with a non-zero status."
+            with tempfile.TemporaryDirectory(prefix="nikto-") as report_dir:
+                report_base = os.path.join(report_dir, "report")
+                command = [
+                    binary,
+                    "-host",
+                    target,
+                    "-nointeractive",
+                    "-maxtime",
+                    f"{timeout}s",
+                    "-output",
+                    report_base,
+                    "-Format",
+                    "htm",
+                ]
+                process = await asyncio.create_subprocess_exec(
+                    *command,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.STDOUT,
+                )
+                raw, _ = await asyncio.wait_for(
+                    process.communicate(),
+                    timeout=timeout + 15,
+                )
+                output = raw[:MAX_OUTPUT].decode("utf-8", errors="replace")
+                report_path = next(
+                    (
+                        path
+                        for path in (f"{report_base}.htm", f"{report_base}.html")
+                        if os.path.isfile(path)
+                    ),
+                    None,
+                )
+                html_report = ""
+                if report_path:
+                    with open(report_path, encoding="utf-8", errors="replace") as report:
+                        html_report = report.read(MAX_OUTPUT)
+                job.update(
+                    status="completed" if process.returncode == 0 else "failed",
+                    output=output,
+                    html_report=html_report,
+                    findings=parse_findings(output),
+                    exit_code=process.returncode,
+                )
+                if process.returncode != 0:
+                    job["error"] = "Nikto exited with a non-zero status."
+                elif not html_report:
+                    job.update(status="failed", error="Nikto did not create its HTML report.")
         except TimeoutError:
             try:
                 process.kill()
@@ -209,4 +231,11 @@ async def get_report(job_id: str, format: str = "json"):
 
         headers = {"Content-Disposition": f'attachment; filename="nikto-{job_id}.txt"'}
         return PlainTextResponse(job.get("output", ""), headers=headers)
-    raise HTTPException(400, "Supported report formats: json, txt.")
+    if format == "html":
+        from fastapi.responses import HTMLResponse
+
+        if not job.get("html_report"):
+            raise HTTPException(404, "HTML report is not available for this scan.")
+        headers = {"Content-Disposition": f'attachment; filename="nikto-{job_id}.html"'}
+        return HTMLResponse(job["html_report"], headers=headers)
+    raise HTTPException(400, "Supported report formats: json, txt, html.")
