@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { HealthProvider, Status } from "./status";
 import { ToolWorkspace } from "./tool-workspace";
+import { ReportsWorkspace } from "./reports-workspace";
 import { themes, parseTheme, type WorkspaceTheme } from "../lib/workspace-theme";
 
 type IconName =
   | "grid" | "layers" | "terminal" | "shield" | "plug" | "settings"
   | "search" | "sun" | "moon" | "menu" | "chevron" | "activity"
-  | "arrow" | "clock" | "command" | "close";
+  | "arrow" | "clock" | "command" | "close" | "file";
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -26,6 +27,7 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
     chevron: <path d="m9 18 6-6-6-6"/>,
     activity: <><path d="M3 12h4l3-8 4 16 3-8h4"/></>,
     arrow: <><path d="M7 17 17 7"/><path d="M7 7h10v10"/></>,
+    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></>,
     clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
     command: <><path d="M9 7V5a2 2 0 1 0-2 2h10a2 2 0 1 0-2-2v14a2 2 0 1 0 2-2H7a2 2 0 1 0 2 2V7Z"/></>,
     close: <><path d="m18 6-12 12M6 6l12 12"/></>,
@@ -42,6 +44,7 @@ const navigation: { label: string; icon: IconName; group: string }[] = [
   { label: "Custom Tools", icon: "terminal", group: "Tools" },
   { label: "History", icon: "clock", group: "Manage" },
   { label: "Saved Results", icon: "activity", group: "Manage" },
+  { label: "Reports", icon: "file", group: "Manage" },
   { label: "Settings", icon: "settings", group: "Manage" },
 ];
 
@@ -162,7 +165,8 @@ function Shell() {
         </header>
 
         <main className="page-content">
-          <div hidden={active === "Settings"}><ToolWorkspace page={active} navigate={selectPage} /></div>
+          <div hidden={active === "Settings" || active === "Reports"}><ToolWorkspace page={active} navigate={selectPage} /></div>
+          <div hidden={active !== "Reports"}><ReportsWorkspace /></div>
           {active === "Settings" && (
             <section className="tool-workspace">
               <div className="tool-heading"><div><h1>Settings</h1><p>Appearance and service connectivity</p></div></div>
