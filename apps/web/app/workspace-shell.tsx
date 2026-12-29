@@ -41,7 +41,6 @@ const navigation: { label: string; icon: IconName; group: string }[] = [
   { label: "History", icon: "clock", group: "Manage" },
   { label: "Saved Results", icon: "activity", group: "Manage" },
   { label: "Settings", icon: "settings", group: "Manage" },
-  { label: "Add Tool", icon: "terminal", group: "Manage" },
 ];
 
 function ThemeControl({ theme, onToggle }: { theme: "dark" | "light"; onToggle: () => void }) {

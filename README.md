@@ -3,7 +3,7 @@
 Private, single-user cloud workspace for running reviewed software utilities.
 
 **Status: Foundation and workspace shell; authentication is not implemented.**
-The toolkit supports manually registered reference records and fixed browser-local utilities.
+The toolkit supports code-managed reference records and fixed browser-local utilities.
 See [toolkit scope](docs/toolkit-scope.md). The only backend endpoints are health checks. Do not use this deployment for private
 data yet. See [architecture](docs/architecture.md) and [implementation checkpoint](docs/roadmap-status.md).
 
