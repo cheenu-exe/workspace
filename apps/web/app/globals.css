@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* Graphite (default theme). Components use these tokens only, never raw hex. */
+:root {
+  --background: #101113;
+  --sidebar: #151619;
+  --surface: #1c1e22;
+  --border: #2c2e34;
+  --accent: #8b9cf4;
+  --foreground: #e4e6eb;
+  --muted: #9296a0;
+  --success: #4cb78c;
+  --warning: #d8aa59;
+  --error: #e16d73;
+  --info: #609ce8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+}
