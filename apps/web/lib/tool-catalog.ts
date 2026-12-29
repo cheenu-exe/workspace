@@ -1,0 +1,18 @@
+import { MAX_TOOLS, validateTool, type Tool } from "./toolkit";
+
+// Entries are deliberately added in reviewed code changes, one tool at a time.
+export const curatedTools: readonly Tool[] = [];
+
+// Keep browser registrations from earlier deployments visible without allowing
+// them to override definitions shipped with the application.
+export function mergeCatalog(curated: readonly Tool[], legacy: readonly Tool[]): Tool[] {
+  const result: Tool[] = [];
+  const ids = new Set<string>();
+  for (const tool of [...curated, ...legacy]) {
+    if (!validateTool(tool) || ids.has(tool.id)) continue;
+    ids.add(tool.id);
+    result.push(tool);
+    if (result.length >= MAX_TOOLS) break;
+  }
+  return result;
+}
