@@ -9,7 +9,7 @@ def public_dns(*args, **kwargs):
 
 
 def test_parse_findings_extracts_observations():
-    findings = parse_findings("+ /admin: Directory listing found.\\n+ Server: nginx\\n- No issues")
+    findings = parse_findings("+ /admin: Directory listing found.\n+ Server: nginx\n- No issues")
     assert len(findings) == 2
     assert findings[0]["severity"] == "medium"
     assert findings[1]["severity"] == "info"
