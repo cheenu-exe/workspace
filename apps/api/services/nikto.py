@@ -144,7 +144,7 @@ async def run_scan(job_id: str, target: str, timeout: int):
             )
             if process.returncode != 0:
                 job["error"] = "Nikto exited with a non-zero status."
-        except asyncio.TimeoutError:
+        except TimeoutError:
             try:
                 process.kill()
                 await process.wait()
