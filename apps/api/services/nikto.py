@@ -158,9 +158,7 @@ async def run_scan(job_id: str, target: str, timeout: int):
 @router.post("/scans", status_code=202)
 async def create_scan(request: ScanRequest):
     target = validate_target(request.target)
-    active_jobs = sum(
-        1 for job in JOBS.values() if job["status"] in {"queued", "running"}
-    )
+    active_jobs = sum(1 for job in JOBS.values() if job["status"] in {"queued", "running"})
     if active_jobs >= 2:
         raise HTTPException(
             429,
@@ -201,8 +199,6 @@ async def get_report(job_id: str, format: str = "json"):
     if format == "txt":
         from fastapi.responses import PlainTextResponse
 
-        headers = {
-            "Content-Disposition": f'attachment; filename="nikto-{job_id}.txt"'
-        }
+        headers = {"Content-Disposition": f'attachment; filename="nikto-{job_id}.txt"'}
         return PlainTextResponse(job.get("output", ""), headers=headers)
     raise HTTPException(400, "Supported report formats: json, txt.")
