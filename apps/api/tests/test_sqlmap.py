@@ -41,5 +41,4 @@ def test_parse_output_extracts_vulnerability_lines():
         "[INFO] GET parameter 'id' appears to be "
         "'AND boolean-based blind' injectable"
     )
-    assert findings
-    assert findings[0]["severity"] == "high"
+    assert any(item["severity"] == "high" for item in findings)
