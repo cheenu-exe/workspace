@@ -64,5 +64,3 @@ def test_local_suffix_is_rejected(monkeypatch):
     with pytest.raises(HTTPException) as error:
         validate_target("http://printer.local")
     assert error.value.status_code == 403
-
-
