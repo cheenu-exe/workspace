@@ -1,7 +1,6 @@
 import asyncio
 import ipaddress
 import os
-import re
 import shutil
 import socket
 import uuid
@@ -36,7 +35,10 @@ def validate_target(value: str) -> str:
             raise ValueError
         port = parsed.port or (443 if parsed.scheme == "https" else 80)
     except ValueError:
-        raise HTTPException(400, "Enter an HTTP(S) URL with at least one query parameter and no credentials or fragment.") from None
+        raise HTTPException(
+            400,
+            "Enter an HTTP(S) URL with at least one query parameter and no credentials or fragment.",
+        ) from None
 
     host = parsed.hostname.rstrip(".").lower()
     if host in BLOCKED_HOSTS or host.endswith(BLOCKED_SUFFIXES):
@@ -48,7 +50,11 @@ def validate_target(value: str) -> str:
         raise HTTPException(400, "Target hostname did not resolve to a valid IP.") from None
     if not addresses or any(not address.is_global for address in addresses):
         raise HTTPException(403, "Private, local, reserved and link-local targets are blocked.")
-    blocked = {item.strip().lower() for item in os.getenv("SQLMAP_BLOCKED_HOSTS", "").split(",") if item.strip()}
+    blocked = {
+        item.strip().lower()
+        for item in os.getenv("SQLMAP_BLOCKED_HOSTS", "").split(",")
+        if item.strip()
+    }
     if host in blocked:
         raise HTTPException(403, "Target is blocked by the SQLmap host blocklist.")
     return raw
@@ -61,7 +67,11 @@ def parse_output(output: str) -> list[dict]:
         if not clean:
             continue
         lowered = clean.lower()
-        if "is vulnerable" in lowered or "appears to be" in lowered or "parameter:" in lowered and "injectable" in lowered:
+        if (
+            "is vulnerable" in lowered
+            or "appears to be" in lowered
+            or ("parameter:" in lowered and "injectable" in lowered)
+        ):
             severity = "high" if "injectable" in lowered or "vulnerable" in lowered else "info"
             findings.append({"severity": severity, "title": clean[:600]})
         elif "testing " in lowered and ("parameter" in lowered or "payload" in lowered):
