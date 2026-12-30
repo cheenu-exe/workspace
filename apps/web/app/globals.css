@@ -515,3 +515,20 @@ dialog.command-dialog::backdrop { background: rgba(0,0,0,.58); backdrop-filter: 
 .nikto-download-options button { display: flex; justify-content: space-between; gap: 18px; width: 100%; padding: 10px 11px; border: 0; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; font-size: 13px; }
 .nikto-download-options button:hover, .nikto-download-options button:focus-visible { background: var(--surface-2, #ffffff12); outline: none; }
 .nikto-download-options small { color: var(--muted, #999); }
+
+.nmap-workspace { display: grid; gap: 14px; }
+.nmap-workspace .nikto-controls { flex-wrap: wrap; align-items: end; }
+.nmap-workspace .nikto-controls label { min-width: 150px; flex: 1; }
+.nmap-downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.nmap-host + .nmap-host { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.nmap-host > strong { display: block; margin-bottom: 10px; font-size: 12px; }
+.nmap-port-list { display: grid; gap: 7px; }
+.nmap-port-list article { display: grid; grid-template-columns: 105px minmax(80px, 130px) 1fr; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-soft); }
+.nmap-port-list article strong { font-size: 11px; font-variant-numeric: tabular-nums; }
+.nmap-port-list article span { color: var(--accent); font-size: 11px; }
+.nmap-port-list article small { overflow-wrap: anywhere; color: var(--muted); font-size: 10px; }
+@media (max-width: 560px) {
+  .nmap-port-list article { grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .nmap-port-list article small { grid-column: 1 / -1; }
+  .nmap-workspace .nikto-controls { display: grid; grid-template-columns: 1fr; }
+}
