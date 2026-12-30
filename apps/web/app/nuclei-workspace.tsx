@@ -5,6 +5,29 @@ import { useEffect, useRef, useState } from "react";
 type Finding = { severity: string; name: string; template_id: string; matched_at: string; description: string };
 type Scan = { id: string; target: string; status: string; findings: Finding[]; finding_count: number; output: string; error?: string; exit_code?: number };
 
+async function readApiJson<T>(response: Response, action: string): Promise<T> {
+  const contentType = response.headers.get("content-type") ?? "";
+  const body = await response.text();
+  let data: unknown;
+  try {
+    data = body ? JSON.parse(body) : {};
+  } catch {
+    const preview = body.replace(/\\s+/g, " ").slice(0, 180);
+    const kind = contentType.includes("text/html") || /^\\s*<!doctype html|^\\s*<html/i.test(body)
+      ? "HTML page"
+      : contentType || "unknown content type";
+    throw new Error(`${action}: server returned ${kind} instead of JSON (HTTP ${response.status}). Check the API route and deployment. ${preview}`);
+  }
+
+  if (!response.ok) {
+    const detail = data && typeof data === "object" && "detail" in data
+      ? String((data as { detail?: unknown }).detail ?? "")
+      : "";
+    throw new Error(detail || `${action} failed (HTTP ${response.status}).`);
+  }
+  return data as T;
+}
+
 export function NucleiWorkspace() {
   const [target, setTarget] = useState("");
   const [timeout, setTimeoutValue] = useState(180);
@@ -20,13 +43,11 @@ export function NucleiWorkspace() {
     setBusy(true); setError(""); setScan(null);
     try {
       const response = await fetch("/api/tools/nuclei/scans", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target, timeout }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || "Could not start Nuclei scan.");
+      const data = await readApiJson<{ id: string }>(response, "Could not start Nuclei scan");
       const poll = async () => {
         try {
           const status = await fetch(`/api/tools/nuclei/scans/${data.id}`, { cache: "no-store" });
-          const result = await status.json();
-          if (!status.ok) throw new Error(result.detail || "Could not read scan status.");
+          const result = await readApiJson<Scan>(status, "Could not read Nuclei scan status");
           setScan(result);
           if (!["queued", "running"].includes(result.status)) {
             if (timer.current) clearInterval(timer.current);
@@ -51,8 +72,7 @@ export function NucleiWorkspace() {
     try {
       const response = await fetch(`/api/tools/nuclei/scans/${scan.id}/report?format=${format}`);
       if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail || `Report download failed (HTTP ${response.status}).`);
+        await readApiJson<never>(response, "Nuclei report download failed");
       }
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
