@@ -13,3 +13,5 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false
+      - key: NIKTO_ALLOWED_HOSTS
+        sync: false
