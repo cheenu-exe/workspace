@@ -1,5 +1,6 @@
 import asyncio
 import ipaddress
+import tempfile
 import os
 import shutil
 import socket
@@ -99,17 +100,19 @@ async def run_scan(job_id: str, target: str, timeout: int):
                 error="SQLmap executable is not installed on this API image.",
             )
             return
+        output_dir = tempfile.mkdtemp(prefix=f"sqlmap-{job_id}-", dir="/tmp")
         command = [
             binary,
             "-u",
             target,
+            f"--output-dir={output_dir}",
             "--batch",
             "--smart",
             "--risk=1",
             "--level=1",
             "--threads=1",
-            "--timeout=8",
-            "--retries=1",
+            "--timeout=20",
+            "--retries=2",
             "--technique=BEUSTQ",
             "--flush-session",
             "--disable-coloring",
