@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { categories, operations, runUtility, validateTool, validateResult, loadList, INPUT_LIMIT, MAX_TOOLS, MAX_RESULTS, type Category, type Tool, type Result } from "@/lib/toolkit";
 import { curatedTools, mergeCatalog } from "@/lib/tool-catalog";
 import { NiktoWorkspace } from "./nikto-workspace";
+import { NmapWorkspace } from "./nmap-workspace";
 
 const TOOL_KEY = "workspace-toolkit-v1";
 const RESULT_KEY = "workspace-results-v1";
@@ -93,6 +94,7 @@ export function ToolWorkspace({ page, navigate }: { page: string; navigate: (pag
       <input className="tool-input" aria-label="Search tools" placeholder="Search name or description…" value={search} onChange={e => setSearch(e.target.value)} />
       <div className="tool-list">{filtered.length ? filtered.map(t => <button className="tool-entry" key={t.id} onClick={() => openTool(t)}><span className="tool-entry-icon">{t.operation === "reference" ? "↗" : "⌘"}</span><span><strong>{t.name}</strong><small>{t.description || operations[t.operation]}</small></span><span className="tool-entry-type">{t.category} · {t.operation === "reference" ? "Reference" : "Local"}</span><span aria-hidden>›</span></button>) : <div className="tool-empty"><strong>{search ? "No matching tools" : "No tools registered"}</strong><p>{search ? "Try another search." : "No tools have been added to this category yet."}</p></div>}</div>
     </>}
+    {page === "Tool detail" && tool?.operation === "nmap" ? <><div className="tool-heading"><div><h1>Nmap Network Scanner</h1><p>Network Tools · Remote scan workspace</p></div></div><NmapWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
     {page === "Tool detail" && tool?.operation === "nikto" ? <><div className="tool-heading"><div><h1>Nikto</h1><p>Web Security · Remote scan workspace</p></div></div><NiktoWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
     {page === "Tool detail" && (tool && tool.operation !== "nikto" ? <>
       <div className="tool-heading"><div><h1>{tool.name}</h1><p>{tool.category} · {operations[tool.operation]}</p></div>{tool.operation !== "reference" && <div className="panel-layout" aria-label="Panel layout"><button aria-pressed={!stacked} onClick={() => setStacked(false)} type="button">Side by side</button><button aria-pressed={stacked} onClick={() => setStacked(true)} type="button">Stacked</button></div>}</div>
