@@ -52,6 +52,7 @@ def test_parse_jsonl_findings():
     assert findings[0]["severity"] == "high"
     assert findings[0]["template_id"] == "CVE-2024-1234"
 
+
 def test_builtin_localhost_is_blocked(monkeypatch):
     with pytest.raises(HTTPException) as error:
         validate_target("http://localhost")
