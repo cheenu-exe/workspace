@@ -21,7 +21,10 @@ def test_rejects_local_target():
 
 
 def test_rejects_private_resolution(monkeypatch):
-    monkeypatch.setattr("services.sqlmap.socket.getaddrinfo", lambda *a, **k: [(None, None, None, None, ("10.0.0.4", 0))])
+    monkeypatch.setattr(
+        "services.sqlmap.socket.getaddrinfo",
+        lambda *a, **k: [(None, None, None, None, ("10.0.0.4", 0))],
+    )
     with pytest.raises(HTTPException) as error:
         validate_target("https://example.org/item?id=1")
     assert error.value.status_code == 403
@@ -33,6 +36,10 @@ def test_accepts_public_parameterized_url(monkeypatch):
 
 
 def test_parse_output_extracts_vulnerability_lines():
-    findings = parse_output("[INFO] testing parameter 'id'\n[INFO] GET parameter 'id' appears to be 'AND boolean-based blind' injectable")
+    findings = parse_output(
+        "[INFO] testing parameter 'id'\n"
+        "[INFO] GET parameter 'id' appears to be "
+        "'AND boolean-based blind' injectable"
+    )
     assert findings
     assert findings[0]["severity"] == "high"
