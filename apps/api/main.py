@@ -5,6 +5,7 @@ from sqlalchemy import text
 from core.config import get_settings
 from database.session import get_engine
 from services.nikto import router as nikto_router
+from services.nmap import router as nmap_router
 
 VERSION = "0.1.0"
 log = structlog.get_logger()
@@ -20,6 +21,7 @@ app = FastAPI(
     openapi_url=None if production else "/api/openapi.json",
 )
 app.include_router(nikto_router)
+app.include_router(nmap_router)
 
 
 @app.get("/api/health")
