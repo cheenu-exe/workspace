@@ -89,3 +89,4 @@ def test_nuclei_command_does_not_use_unsupported_allow_flag(monkeypatch):
 
     command = build_command("/usr/local/bin/nuclei", "https://example.org")
     assert "-allow" not in command
+    assert command[command.index("-t") + 1] == "/opt/nuclei-templates"
