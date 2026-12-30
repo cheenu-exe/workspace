@@ -1,7 +1,7 @@
 import pytest
 from fastapi import HTTPException
 
-from services.nuclei import parse_findings, validate_target
+from services.nuclei import build_command, parse_findings, validate_target
 
 
 def public_dns(*args, **kwargs):
@@ -84,9 +84,12 @@ def test_invalid_target_is_rejected():
     assert error.value.status_code == 400
 
 
-def test_nuclei_command_does_not_use_unsupported_allow_flag(monkeypatch):
-    from services.nuclei import build_command
-
+def test_nuclei_command_does_not_use_unsupported_allow_flag():
     command = build_command("/usr/local/bin/nuclei", "https://example.org")
     assert "-allow" not in command
+    assert command[command.index("-t") + 1] == "/opt/nuclei-templates"
+
+
+def test_template_directory_is_explicit_in_command():
+    command = build_command("/usr/local/bin/nuclei", "https://example.org")
     assert command[command.index("-t") + 1] == "/opt/nuclei-templates"
