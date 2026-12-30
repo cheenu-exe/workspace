@@ -42,7 +42,10 @@ class SqlmapRequest(BaseModel):
             raise ValueError(
                 "Confirm that you are authorized to test this target."
             )
-        if len(set(self.techniques)) != len(self.techniques) or not set(self.techniques) <= TECHNIQUES:
+        if (
+            len(set(self.techniques)) != len(self.techniques)
+            or not set(self.techniques) <= TECHNIQUES
+        ):
             raise ValueError("Techniques may contain only unique B, E, U, S, T and Q values.")
         if self.enumeration in {"tables", "columns", "preview"} and not self.database:
             raise ValueError("A database name is required for this enumeration stage.")
@@ -109,8 +112,11 @@ def preflight_target(target: str) -> dict:
         raise TargetUnreachableError(
             "Target could not be reached from the scanner during preflight."
         ) from exc
-    return {"http_status": response.status_code, "latency_ms": round((time.monotonic() - started) * 1000),
-            "redirect_followed": False}
+    return {
+        "http_status": response.status_code,
+        "latency_ms": round((time.monotonic() - started) * 1000),
+        "redirect_followed": False,
+    }
 
 
 def build_command(binary: str, target: str, output_dir: str, request: SqlmapRequest) -> list[str]:
@@ -186,8 +192,12 @@ async def run_scan(job_id: str, request: SqlmapRequest, target: str):
         output_dir = tempfile.mkdtemp(prefix=f"sqlmap-{job_id}-", dir="/tmp")
         command = build_command(binary, target, output_dir, request)
         try:
-            process = await asyncio.create_subprocess_exec(*command, stdout=asyncio.subprocess.PIPE,
-                                                           stderr=asyncio.subprocess.STDOUT, cwd="/tmp")
+            process = await asyncio.create_subprocess_exec(
+                *command,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+                cwd="/tmp",
+            )
             raw, _ = await asyncio.wait_for(process.communicate(), timeout=request.timeout)
             output = raw[:MAX_OUTPUT].decode("utf-8", errors="replace")
             findings = parse_output(output)
@@ -216,9 +226,15 @@ async def create_scan(request: SqlmapRequest):
     if active >= 1:
         raise HTTPException(429, "SQLmap is limited to one active scan.")
     job_id = str(uuid.uuid4())
-    profile = {"level": request.level, "risk": request.risk, "techniques": request.techniques,
-               "enumeration": request.enumeration, "database": request.database, "table": request.table,
-               "preview_rows": request.preview_rows if request.enumeration == "preview" else None}
+    profile = {
+        "level": request.level,
+        "risk": request.risk,
+        "techniques": request.techniques,
+        "enumeration": request.enumeration,
+        "database": request.database,
+        "table": request.table,
+        "preview_rows": request.preview_rows if request.enumeration == "preview" else None,
+    }
     JOBS[job_id] = {"id": job_id, "target": target, "status": "queued",
                     "created_at": datetime.now(UTC).isoformat(), "findings": [], "output": "",
                     "profile": profile, "execution": "hosted"}
