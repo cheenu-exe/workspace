@@ -86,9 +86,7 @@ export async function runUtility(operation: Operation, input: string): Promise<s
       break;
     }
     case "text":
-      output = JSON.stringify({ characters: Array.from(input).length, utf8Bytes: new TextEncoder().encode(input).length, words: input.trim() ? input.trim().split(/\s+/).length : 0, lines: input ? input.split(/\r
-|\r|
-/).length : 0 }, null, 2);
+      output = JSON.stringify({ characters: Array.from(input).length, utf8Bytes: new TextEncoder().encode(input).length, words: input.trim() ? input.trim().split(/\s+/).length : 0, lines: input ? input.split(/\r\n|\r|\n/).length : 0 }, null, 2);
       break;
     default:
       throw new Error("This tool is a reference entry, not an executable utility.");
