@@ -92,7 +92,11 @@ def test_tables_require_database():
 
 def test_columns_require_database_and_table():
     with pytest.raises(ValidationError, match="database"):
-        SqlmapRequest(target="https://example.org/item?id=1", authorized=True, enumeration="columns")
+        SqlmapRequest(
+            target="https://example.org/item?id=1",
+            authorized=True,
+            enumeration="columns",
+        )
 
 
 def test_preview_rows_are_bounded():
@@ -112,7 +116,11 @@ def test_builds_database_and_table_enumeration_commands():
 
 def test_builds_bounded_record_preview_command():
     request = SqlmapRequest(target="https://example.org/item?id=1", authorized=True,
-                            enumeration="preview", database="training", table="users", preview_rows=10)
+                            enumeration="preview",
+                            database="training",
+                            table="users",
+                            preview_rows=10,
+                            )
     command = build_command("sqlmap", request.target, "/tmp/out", request)
     assert ["-D", "training", "-T", "users", "--dump", "--start=1", "--stop=10"] == command[-7:]
 
