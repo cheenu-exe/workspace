@@ -7,6 +7,7 @@ from database.session import get_engine
 from services.nikto import router as nikto_router
 from services.nmap import router as nmap_router
 from services.recon import router as recon_router
+from services.sqlmap import router as sqlmap_router
 
 VERSION = "0.1.0"
 log = structlog.get_logger()
@@ -24,6 +25,7 @@ app = FastAPI(
 app.include_router(nikto_router)
 app.include_router(nmap_router)
 app.include_router(recon_router)
+app.include_router(sqlmap_router)
 
 
 @app.get("/api/health")
