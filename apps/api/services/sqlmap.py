@@ -157,8 +157,12 @@ async def create_scan(request: SqlmapRequest):
         raise HTTPException(429, "SQLmap is limited to one active scan. Retry after it finishes.")
     job_id = str(uuid.uuid4())
     JOBS[job_id] = {
-        "id": job_id, "target": target, "status": "queued",
-        "created_at": datetime.now(UTC).isoformat(), "findings": [], "output": "",
+        "id": job_id,
+        "target": target,
+        "status": "queued",
+        "created_at": datetime.now(UTC).isoformat(),
+        "findings": [],
+        "output": "",
         "profile": "Passive-safe defaults: risk 1, level 1, one thread",
     }
     asyncio.create_task(run_scan(job_id, target, request.timeout))
