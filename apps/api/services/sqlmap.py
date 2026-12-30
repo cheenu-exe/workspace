@@ -6,7 +6,7 @@ import shutil
 import socket
 import uuid
 from datetime import UTC, datetime
-from urllib.parse import urlsplit, parse_qsl
+from urllib.parse import parse_qsl, urlsplit
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -83,13 +83,25 @@ async def run_scan(job_id: str, target: str, timeout: int):
         job["started_at"] = datetime.now(UTC).isoformat()
         binary = shutil.which("sqlmap")
         if not binary:
-            job.update(status="failed", error="SQLmap executable is not installed on this API image.")
+            job.update(
+                status="failed",
+                error="SQLmap executable is not installed on this API image.",
+            )
             return
         command = [
-            binary, "-u", target, "--batch", "--smart",
-            "--risk=1", "--level=1", "--threads=1",
-            "--timeout=8", "--retries=1", "--technique=BEUSTQ",
-            "--flush-session", "--disable-coloring",
+            binary,
+            "-u",
+            target,
+            "--batch",
+            "--smart",
+            "--risk=1",
+            "--level=1",
+            "--threads=1",
+            "--timeout=8",
+            "--retries=1",
+            "--technique=BEUSTQ",
+            "--flush-session",
+            "--disable-coloring",
         ]
         try:
             process = await asyncio.create_subprocess_exec(
@@ -120,7 +132,10 @@ async def run_scan(job_id: str, target: str, timeout: int):
                 pass
             job.update(status="timed_out", error="Scan exceeded its execution timeout.")
         except Exception as exc:
-            job.update(status="failed", error=f"Scan failed: {type(exc).__name__}")
+            job.update(
+                status="failed",
+                error=f"Scan failed: {type(exc).__name__}",
+            )
 
 
 @router.post("/scans", status_code=202)
