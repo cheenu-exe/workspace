@@ -1,6 +1,5 @@
 import asyncio
 import ipaddress
-import os
 import re
 import shutil
 import socket
@@ -100,7 +99,7 @@ async def run_scan(job_id: str, target: str, profile: str, timeout: int):
             return
         process = None
         try:
-            command = [binary, *PROFILES[profile], "-oX", "-", target]
+            command = [binary, "-Pn", *PROFILES[profile], "-oX", "-", target]
             process = await asyncio.create_subprocess_exec(
                 *command,
                 stdout=asyncio.subprocess.PIPE,
