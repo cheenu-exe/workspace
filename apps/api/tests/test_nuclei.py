@@ -30,14 +30,25 @@ def test_rejects_host_outside_allowlist(monkeypatch):
 
 def test_rejects_private_dns(monkeypatch):
     monkeypatch.setenv("NUCLEI_ALLOWED_HOSTS", "example.org")
-    monkeypatch.setattr("services.nuclei.socket.getaddrinfo", lambda *a, **k: [(None, None, None, None, ("127.0.0.1", 0))])
+    private_dns = lambda *args, **kwargs: [
+        (None, None, None, None, ("127.0.0.1", 0))
+    ]
+    monkeypatch.setattr(
+        "services.nuclei.socket.getaddrinfo",
+        private_dns,
+    )
     with pytest.raises(HTTPException) as error:
         validate_target("https://example.org")
     assert error.value.status_code == 403
 
 
 def test_parse_jsonl_findings():
-    raw = '{"template-id":"CVE-2024-1234","matched-at":"https://example.org/","info":{"name":"Example CVE","severity":"high"}}\nnot-json'
+    raw = (
+        '{"template-id":"CVE-2024-1234",'
+        '"matched-at":"https://example.org/",'
+        '"info":{"name":"Example CVE","severity":"high"}}\n'
+        "not-json"
+    )
     findings = parse_findings(raw)
     assert len(findings) == 1
     assert findings[0]["severity"] == "high"
