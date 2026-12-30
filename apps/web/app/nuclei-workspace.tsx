@@ -65,10 +65,10 @@ export function NucleiWorkspace() {
   };
 
   return <div className="nuclei-workspace">
-    <div className="nikto-warning">Authorized targets only. Hosted scans use a server-side NUCLEI_BLOCKED_HOSTS hostname blocklist plus private, local, reserved, and link-local IP protections. Only scan systems you own or have explicit permission to test. This endpoint is not user-authenticated. Scans use selected non-fuzzing templates, disable Interactsh, and apply low request concurrency.</div>
+    <div className="nikto-warning">Authorized targets only. Hosted scans use the same blocklist-based target validation as Nikto: built-in blocked hostnames, optional NUCLEI_BLOCKED_HOSTS entries, and private, local, reserved, or link-local IP protection. Only scan systems you own or have explicit permission to test. This endpoint is not user-authenticated. Scans use selected non-fuzzing templates, disable Interactsh, and apply low request concurrency.</div>
     <section className="nikto-panel">
       <label htmlFor="nuclei-target">Target URL</label>
-      <input id="nuclei-target" value={target} onChange={e => setTarget(e.target.value)} placeholder="https://your-authorized-host.example" autoComplete="url" />
+      <input id="nuclei-target" value={target} onChange={e => setTarget(e.target.value)} placeholder="https://your-target.example" autoComplete="url" />
       <div className="nikto-controls">
         <label>Maximum runtime<select value={timeout} onChange={e => setTimeoutValue(Number(e.target.value))}><option value={60}>1 minute</option><option value={120}>2 minutes</option><option value={180}>3 minutes</option><option value={300}>5 minutes</option></select></label>
         <button className="tool-primary" disabled={busy || !target.trim()} onClick={() => void start()}>{busy ? "Scanning…" : "Start Nuclei scan"}</button>
