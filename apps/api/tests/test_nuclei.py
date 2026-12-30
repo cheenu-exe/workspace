@@ -52,3 +52,35 @@ def test_parse_jsonl_findings():
     assert len(findings) == 1
     assert findings[0]["severity"] == "high"
     assert findings[0]["template_id"] == "CVE-2024-1234"
+
+
+
+def test_builtin_localhost_is_blocked(monkeypatch):
+    with pytest.raises(HTTPException) as error:
+        validate_target("http://localhost")
+    assert error.value.status_code == 403
+
+
+def test_local_suffix_is_blocked():
+    with pytest.raises(HTTPException) as error:
+        validate_target("http://printer.local")
+    assert error.value.status_code == 403
+
+
+def test_mixed_public_and_private_dns_is_rejected(monkeypatch):
+    monkeypatch.setattr(
+        "services.nuclei.socket.getaddrinfo",
+        lambda *args, **kwargs: [
+            (None, None, None, None, ("93.184.216.34", 0)),
+            (None, None, None, None, ("127.0.0.1", 0)),
+        ],
+    )
+    with pytest.raises(HTTPException) as error:
+        validate_target("https://example.org")
+    assert error.value.status_code == 403
+
+
+def test_invalid_target_is_rejected():
+    with pytest.raises(HTTPException) as error:
+        validate_target("file:///etc/passwd")
+    assert error.value.status_code == 400
