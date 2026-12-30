@@ -51,21 +51,13 @@ def validate_target(value: str) -> str:
             "Enter a valid HTTP or HTTPS URL without credentials or fragments.",
         ) from None
 
-    allowlist = {
+    blocked = DEFAULT_BLOCKED_HOSTS | {
         item.strip().lower().rstrip(".")
-        for item in os.getenv("NIKTO_ALLOWED_HOSTS", "").split(",")
+        for item in os.getenv("NIKTO_BLOCKED_HOSTS", "").split(",")
         if item.strip()
     }
-    if not allowlist:
-        raise HTTPException(
-            503,
-            "Nikto is disabled. Configure NIKTO_ALLOWED_HOSTS with exact authorized hostnames.",
-        )
-    if host not in allowlist:
-        raise HTTPException(
-            403,
-            "Target hostname is not in the Nikto exact-host allowlist.",
-        )
+    if host in blocked or any(host.endswith(suffix) for suffix in BLOCKED_SUFFIXES):
+        raise HTTPException(403, "This hostname is blocked by the Nikto target blocklist.")
 
     blocked = DEFAULT_BLOCKED_HOSTS
     if host in blocked or any(host.endswith(suffix) for suffix in BLOCKED_SUFFIXES):
