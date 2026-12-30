@@ -7,6 +7,7 @@ export const operations = {
   url: "Offline URL inspector",
   text: "Text statistics",
   nikto: "Remote Nikto web-server scan",
+  nmap: "Remote Nmap network and service scan",
 } as const;
 export type Operation = keyof typeof operations;
 export type Tool = {
