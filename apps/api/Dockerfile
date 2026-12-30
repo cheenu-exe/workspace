@@ -17,6 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && chmod 0755 /usr/local/bin/nuclei \
     && rm /tmp/nuclei.zip \
     && nuclei -version \
+    && mkdir -p /opt/nuclei-templates \
+    && nuclei -update-templates -ud /opt/nuclei-templates \
     && ln -s /opt/nikto/program/nikto.pl /usr/local/bin/nikto \
     && chmod +x /opt/nikto/program/nikto.pl \
     && perl /opt/nikto/program/nikto.pl -Version \
