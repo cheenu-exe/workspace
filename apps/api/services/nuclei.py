@@ -3,6 +3,7 @@ import ipaddress
 import json
 import os
 import shutil
+from pathlib import Path
 import socket
 import uuid
 from datetime import UTC, datetime
@@ -15,6 +16,7 @@ router = APIRouter(prefix="/api/tools/nuclei", tags=["nuclei"])
 JOBS: dict[str, dict] = {}
 LOCK = asyncio.Semaphore(1)
 MAX_OUTPUT = 1_000_000
+TEMPLATE_DIR = Path("/opt/nuclei-templates")
 
 DEFAULT_BLOCKED_HOSTS = {
     "localhost",
@@ -158,6 +160,20 @@ async def run_scan(job_id: str, target: str, timeout: int):
 
         process = None
         try:
+            template_files = list(TEMPLATE_DIR.rglob("*.yaml")) + list(
+                TEMPLATE_DIR.rglob("*.yml")
+            )
+            if not TEMPLATE_DIR.is_dir() or not template_files:
+                job.update(
+                    status="failed",
+                    error=(
+                        "Nuclei templates are missing or unreadable: "
+                        f"{TEMPLATE_DIR} (found {len(template_files)} YAML files)."
+                    ),
+                    output="",
+                    exit_code=None,
+                )
+                return
             command = build_command(binary, target)
             process = await asyncio.create_subprocess_exec(
                 *command,
