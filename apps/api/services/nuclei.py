@@ -16,6 +16,17 @@ JOBS: dict[str, dict] = {}
 LOCK = asyncio.Semaphore(1)
 MAX_OUTPUT = 1_000_000
 
+DEFAULT_BLOCKED_HOSTS = {
+    "localhost",
+    "metadata",
+    "metadata.google.internal",
+    "instance-data",
+    "instance-data.ec2.internal",
+    "metadata.azure.internal",
+    "metadata.tencentyun.com",
+}
+BLOCKED_SUFFIXES = (".localhost", ".local", ".internal")
+
 
 class ScanRequest(BaseModel):
     target: str = Field(min_length=8, max_length=2048)
@@ -23,65 +34,60 @@ class ScanRequest(BaseModel):
 
 
 def blocked_hosts() -> set[str]:
-    configured_hosts = os.getenv("NUCLEI_BLOCKED_HOSTS", "")
-    return {
-        host.strip().lower().rstrip(".") for host in configured_hosts.split(",") if host.strip()
+    return DEFAULT_BLOCKED_HOSTS | {
+        item.strip().lower().rstrip(".")
+        for item in os.getenv("NUCLEI_BLOCKED_HOSTS", "").split(",")
+        if item.strip()
     }
 
 
 def validate_target(value: str) -> str:
     try:
         parsed = urlsplit(value.strip())
-        if (
-            parsed.scheme not in {"http", "https"}
-            or not parsed.hostname
-            or parsed.username
-            or parsed.password
-            or parsed.fragment
-        ):
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ValueError
+        if parsed.username or parsed.password or parsed.fragment:
             raise ValueError
         host = parsed.hostname.rstrip(".").lower()
-        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        port = parsed.port
+        if port and not 1 <= port <= 65535:
+            raise ValueError
     except ValueError:
         raise HTTPException(
             400,
-            "Enter a valid HTTP(S) URL without credentials or fragments.",
+            "Enter a valid HTTP or HTTPS URL without credentials or fragments.",
         ) from None
 
-    blocked = blocked_hosts() | {
-        "localhost",
-        "metadata",
-        "metadata.google.internal",
-        "instance-data",
-        "instance-data.ec2.internal",
-        "metadata.azure.internal",
-        "metadata.tencentyun.com",
-    }
-    if host in blocked or any(
-        host.endswith(suffix) for suffix in (".localhost", ".local", ".internal")
-    ):
+    blocked = blocked_hosts()
+    if host in blocked or any(host.endswith(suffix) for suffix in BLOCKED_SUFFIXES):
         raise HTTPException(403, "This hostname is blocked by the Nuclei target blocklist.")
 
     try:
+        destination_port = port or (443 if parsed.scheme == "https" else 80)
         addresses = {
-            ipaddress.ip_address(result[4][0])
-            for result in socket.getaddrinfo(
+            item[4][0]
+            for item in socket.getaddrinfo(
                 host,
-                port,
+                destination_port,
                 type=socket.SOCK_STREAM,
             )
         }
-    except (socket.gaierror, ValueError):
-        raise HTTPException(
-            400,
-            "Target hostname could not be resolved.",
-        ) from None
-    if not addresses or any(not address.is_global for address in addresses):
-        raise HTTPException(
-            403,
-            "Targets resolving to private, local, reserved, or link-local IP "
-            "addresses are blocked.",
-        )
+        if not addresses:
+            raise HTTPException(400, "Target hostname did not resolve to an IP address.")
+        resolved = {ipaddress.ip_address(address) for address in addresses}
+        if any(not address.is_global for address in resolved):
+            raise HTTPException(
+                403,
+                "Targets resolving to private, local, reserved, or link-local IP "
+                "addresses are blocked.",
+            )
+        if any(str(address) in blocked for address in resolved):
+            raise HTTPException(403, "This destination is blocked by the Nuclei target blocklist.")
+    except socket.gaierror:
+        raise HTTPException(400, "Target hostname could not be resolved.") from None
+    except ValueError:
+        raise HTTPException(400, "Target hostname resolved to an invalid IP address.") from None
+
     return value.strip()
 
 
@@ -157,7 +163,7 @@ async def run_scan(job_id: str, target: str, timeout: int):
             )
             raw, _ = await asyncio.wait_for(
                 process.communicate(),
-                timeout=timeout,
+                timeout=timeout + 15,
             )
             output = raw[:MAX_OUTPUT].decode("utf-8", errors="replace")
             findings = parse_findings(output)
@@ -189,10 +195,10 @@ async def run_scan(job_id: str, target: str, timeout: int):
 async def create_scan(request: ScanRequest):
     target = validate_target(request.target)
     active_jobs = sum(job["status"] in {"queued", "running"} for job in JOBS.values())
-    if active_jobs >= 1:
+    if active_jobs >= 2:
         raise HTTPException(
             429,
-            "The Nuclei runner is busy. Try again when the active scan finishes.",
+            "The scan queue is full. Try again after an active scan finishes.",
         )
     job_id = str(uuid.uuid4())
     JOBS[job_id] = {
