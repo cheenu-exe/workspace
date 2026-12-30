@@ -113,6 +113,34 @@ def parse_findings(output: str) -> list[dict]:
     return findings
 
 
+def build_command(binary: str, target: str) -> list[str]:
+    return [
+        binary,
+        "-u",
+        target,
+        "-jsonl",
+        "-silent",
+        "-no-interactsh",
+        "-disable-update-check",
+        "-duc",
+        "-restrict-local-network-access",
+        "-severity",
+        "info,low,medium,high,critical",
+        "-tags",
+        "cve,misconfig,exposure,tech",
+        "-exclude-tags",
+        "dos,fuzz,headless,code",
+        "-rl",
+        "2",
+        "-c",
+        "2",
+        "-timeout",
+        "5",
+        "-retries",
+        "1",
+    ]
+
+
 async def run_scan(job_id: str, target: str, timeout: int):
     job = JOBS[job_id]
     async with LOCK:
@@ -128,38 +156,16 @@ async def run_scan(job_id: str, target: str, timeout: int):
 
         process = None
         try:
-            host = urlsplit(target).hostname or ""
-            command = [
-                binary,
-                "-u",
-                target,
-                "-jsonl",
-                "-silent",
-                "-no-interactsh",
-                "-disable-update-check",
-                "-duc",
-                "-restrict-local-network-access",
-                "-allow",
-                host,
-                "-severity",
-                "info,low,medium,high,critical",
-                "-tags",
-                "cve,misconfig,exposure,tech",
-                "-exclude-tags",
-                "dos,fuzz,headless,code",
-                "-rl",
-                "2",
-                "-c",
-                "2",
-                "-timeout",
-                "5",
-                "-retries",
-                "1",
-            ]
+            command = build_command(binary, target)
             process = await asyncio.create_subprocess_exec(
                 *command,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
+                env={
+                    **os.environ,
+                    "HOME": "/home/app",
+                    "XDG_CONFIG_HOME": "/home/app/.config",
+                },
             )
             raw, _ = await asyncio.wait_for(
                 process.communicate(),
