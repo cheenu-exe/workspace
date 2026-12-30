@@ -22,10 +22,12 @@ class ScanRequest(BaseModel):
     timeout: int = Field(default=180, ge=30, le=300)
 
 
-def allowed_hosts() -> set[str]:
-    configured_hosts = os.getenv("NUCLEI_ALLOWED_HOSTS", "")
+def blocked_hosts() -> set[str]:
+    configured_hosts = os.getenv("NUCLEI_BLOCKED_HOSTS", "")
     return {
-        host.strip().lower().rstrip(".") for host in configured_hosts.split(",") if host.strip()
+        host.strip().lower().rstrip(".")
+        for host in configured_hosts.split(",")
+        if host.strip()
     }
 
 
@@ -48,25 +50,19 @@ def validate_target(value: str) -> str:
             "Enter a valid HTTP(S) URL without credentials or fragments.",
         ) from None
 
-    allowlist = allowed_hosts()
-    if not allowlist:
-        raise HTTPException(
-            503,
-            "Nuclei is disabled. Configure NUCLEI_ALLOWED_HOSTS with exact authorized hostnames.",
-        )
-    if host not in allowlist:
-        raise HTTPException(
-            403,
-            "Target hostname is not in the Nuclei exact-host allowlist.",
-        )
-    blocked_hosts = {
+    blocked = blocked_hosts() | {
         "localhost",
         "metadata",
         "metadata.google.internal",
         "instance-data",
+        "instance-data.ec2.internal",
+        "metadata.azure.internal",
+        "metadata.tencentyun.com",
     }
-    if host in blocked_hosts or host.endswith((".localhost", ".local", ".internal")):
-        raise HTTPException(403, "This hostname is blocked.")
+    if host in blocked or any(
+        host.endswith(suffix) for suffix in (".localhost", ".local", ".internal")
+    ):
+        raise HTTPException(403, "This hostname is blocked by the Nuclei target blocklist.")
 
     try:
         addresses = {
