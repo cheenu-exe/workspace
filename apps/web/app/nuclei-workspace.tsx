@@ -65,7 +65,7 @@ export function NucleiWorkspace() {
   };
 
   return <div className="nuclei-workspace">
-    <div className="nikto-warning">Authorized targets only. Hosted scans require an exact hostname in the server-side NUCLEI_ALLOWED_HOSTS allowlist. The endpoint is not user-authenticated; do not allowlist domains you do not control. Scans use selected non-fuzzing templates, disable Interactsh, and apply low request concurrency.</div>
+    <div className="nikto-warning">Authorized targets only. Hosted scans use a server-side NUCLEI_BLOCKED_HOSTS hostname blocklist plus private, local, reserved, and link-local IP protections. Only scan systems you own or have explicit permission to test. This endpoint is not user-authenticated. Scans use selected non-fuzzing templates, disable Interactsh, and apply low request concurrency.</div>
     <section className="nikto-panel">
       <label htmlFor="nuclei-target">Target URL</label>
       <input id="nuclei-target" value={target} onChange={e => setTarget(e.target.value)} placeholder="https://your-authorized-host.example" autoComplete="url" />
