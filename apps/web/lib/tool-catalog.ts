@@ -3,6 +3,13 @@ import { MAX_TOOLS, validateTool, type Tool } from "./toolkit";
 // Entries are deliberately added in reviewed code changes, one tool at a time.
 export const curatedTools: readonly Tool[] = [
   {
+    id: "nmap",
+    name: "Nmap",
+    description: "Authorized network discovery, TCP port scanning and lightweight service detection.",
+    category: "Network Tools",
+    operation: "nmap",
+  },
+  {
     id: "nikto",
     name: "Nikto",
     description: "Authorized web-server scanner with findings, raw output and downloadable reports.",
