@@ -4,10 +4,12 @@ import os
 import shutil
 import socket
 import tempfile
+import time
 import uuid
 from datetime import UTC, datetime
 from urllib.parse import parse_qsl, urlsplit
 
+import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -15,6 +17,7 @@ router = APIRouter(prefix="/api/tools/sqlmap", tags=["sqlmap"])
 JOBS: dict[str, dict] = {}
 LOCK = asyncio.Semaphore(1)
 MAX_OUTPUT = 1_000_000
+PREFLIGHT_TIMEOUT = 8.0
 BLOCKED_HOSTS = {"localhost", "metadata", "metadata.google.internal", "instance-data"}
 BLOCKED_SUFFIXES = (".localhost", ".local", ".internal")
 
@@ -22,6 +25,10 @@ BLOCKED_SUFFIXES = (".localhost", ".local", ".internal")
 class SqlmapRequest(BaseModel):
     target: str = Field(min_length=12, max_length=2048)
     timeout: int = Field(default=120, ge=30, le=300)
+
+
+class TargetUnreachableError(Exception):
+    pass
 
 
 def validate_target(value: str) -> str:
@@ -62,6 +69,32 @@ def validate_target(value: str) -> str:
     return raw
 
 
+def preflight_target(target: str) -> dict:
+    """Make one bounded GET without following redirects before starting SQLmap."""
+    started = time.monotonic()
+    try:
+        response = httpx.get(
+            target,
+            timeout=PREFLIGHT_TIMEOUT,
+            follow_redirects=False,
+            headers={"User-Agent": "Workspace-SQLmap-Preflight/1.0"},
+        )
+    except httpx.TimeoutException as exc:
+        raise TargetUnreachableError(
+            f"Target connection timed out during the {PREFLIGHT_TIMEOUT:g}s preflight."
+        ) from exc
+    except httpx.RequestError as exc:
+        raise TargetUnreachableError(
+            "Target could not be reached from the scanner during preflight."
+        ) from exc
+
+    return {
+        "http_status": response.status_code,
+        "latency_ms": round((time.monotonic() - started) * 1000),
+        "redirect_followed": False,
+    }
+
+
 def parse_output(output: str) -> list[dict]:
     findings = []
     for line in output.splitlines():
@@ -78,7 +111,6 @@ def parse_output(output: str) -> list[dict]:
             findings.append({"severity": severity, "title": clean[:600]})
         elif "testing " in lowered and ("parameter" in lowered or "payload" in lowered):
             findings.append({"severity": "info", "title": clean[:600]})
-    # De-duplicate repeated console lines while preserving order.
     unique = []
     seen = set()
     for item in findings:
@@ -98,8 +130,23 @@ async def run_scan(job_id: str, target: str, timeout: int):
             job.update(
                 status="failed",
                 error="SQLmap executable is not installed on this API image.",
+                finished_at=datetime.now(UTC).isoformat(),
             )
             return
+
+        try:
+            preflight = await asyncio.to_thread(preflight_target, target)
+            job["preflight"] = preflight
+        except TargetUnreachableError as exc:
+            message = str(exc)
+            job.update(
+                status="failed",
+                error=message,
+                output=f"[PREFLIGHT] {message}\nSQLmap was not started.",
+                finished_at=datetime.now(UTC).isoformat(),
+            )
+            return
+
         output_dir = tempfile.mkdtemp(prefix=f"sqlmap-{job_id}-", dir="/tmp")
         command = [
             binary,
@@ -144,11 +191,16 @@ async def run_scan(job_id: str, target: str, timeout: int):
                 await process.wait()
             except Exception:
                 pass
-            job.update(status="timed_out", error="Scan exceeded its execution timeout.")
+            job.update(
+                status="timed_out",
+                error="Scan exceeded its execution timeout.",
+                finished_at=datetime.now(UTC).isoformat(),
+            )
         except Exception as exc:
             job.update(
                 status="failed",
                 error=f"Scan failed: {type(exc).__name__}",
+                finished_at=datetime.now(UTC).isoformat(),
             )
 
 
