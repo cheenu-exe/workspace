@@ -54,10 +54,10 @@ export function NiktoWorkspace() {
 
   return <div className="nikto-workspace">
     <div className="nikto-intro"><span className="nikto-mark">N</span><div><h2>Nikto Web Server Scanner</h2><p>Run an authorized web-server assessment and review the observations.</p></div></div>
-    <div className="nikto-warning">Only scan systems you own or have explicit permission to test. The hosted runner blocks prohibited hosts and private or internal IP destinations.</div>
+    <div className="nikto-warning">Only scan systems you own or have explicit permission to test. Hosted scans require an exact hostname in the server-side NIKTO_ALLOWED_HOSTS allowlist. The endpoint is not user-authenticated; do not allowlist domains you do not control. Private, local, reserved, and link-local IP destinations are blocked.</div>
     <section className="nikto-panel">
       <label htmlFor="nikto-target">Target URL</label>
-      <input id="nikto-target" value={target} onChange={e => setTarget(e.target.value)} placeholder="https://your-authorized-host.example" autoComplete="url" />
+      <input id="nikto-target" value={target} onChange={e => setTarget(e.target.value)} placeholder="https://your-allowlisted-host.example" autoComplete="url" />
       <div className="nikto-controls"><label>Maximum runtime<select value={timeout} onChange={e => setTimeoutValue(Number(e.target.value))}><option value={60}>1 minute</option><option value={120}>2 minutes</option><option value={180}>3 minutes</option><option value={300}>5 minutes</option></select></label><button className="tool-primary" disabled={busy || !target.trim()} onClick={() => void start()}>{busy ? "Scanning…" : "Start Nikto scan"}</button></div>
     </section>
     {error && <p role="alert" className="tool-error">{error}</p>}
