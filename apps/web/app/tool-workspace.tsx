@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { categories, operations, runUtility, validateTool, validateResult, loadList, INPUT_LIMIT, MAX_TOOLS, MAX_RESULTS, type Category, type Tool, type Result } from "@/lib/toolkit";
 import { curatedTools, mergeCatalog } from "@/lib/tool-catalog";
-import { NiktoWorkspace } from "./nikto-workspace";\nimport { NucleiWorkspace } from "./nuclei-workspace";
+import { NiktoWorkspace } from "./nikto-workspace";
+import { NucleiWorkspace } from "./nuclei-workspace";
 import { NmapWorkspace } from "./nmap-workspace";
 import { ReconWorkspace } from "./recon-workspace";
 import { SqlmapWorkspace } from "./sqlmap-workspace";
@@ -99,7 +100,8 @@ export function ToolWorkspace({ page, navigate }: { page: string; navigate: (pag
     {page === "Tool detail" && tool?.operation === "nmap" ? <><div className="tool-heading"><div><h1>Nmap Network Scanner</h1><p>Network Tools · Remote scan workspace</p></div></div><NmapWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
     {page === "Tool detail" && tool && ["dns", "httpx", "whatweb", "katana"].includes(tool.operation) ? <><div className="tool-heading"><div><h1>{tool.name}</h1><p>{tool.category} · Reconnaissance workspace</p></div></div><ReconWorkspace mode={tool.operation as "dns" | "httpx" | "whatweb" | "katana"} /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
     {page === "Tool detail" && tool?.operation === "sqlmap" ? <><div className="tool-heading"><div><h1>SQLmap</h1><p>Web Security · SQL injection assessment</p></div></div><SqlmapWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
-    {page === "Tool detail" && tool?.operation === "nuclei" ? <><div className="tool-heading"><div><h1>Nuclei Vulnerability Scanner</h1><p>Web Security · Template-based vulnerability detection</p></div></div><NucleiWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}\n    {page === "Tool detail" && tool?.operation === "nikto" ? <><div className="tool-heading"><div><h1>Nikto</h1><p>Web Security · Remote scan workspace</p></div></div><NiktoWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
+    {page === "Tool detail" && tool?.operation === "nuclei" ? <><div className="tool-heading"><div><h1>Nuclei Vulnerability Scanner</h1><p>Web Security · Template-based vulnerability detection</p></div></div><NucleiWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
+    {page === "Tool detail" && tool?.operation === "nikto" ? <><div className="tool-heading"><div><h1>Nikto</h1><p>Web Security · Remote scan workspace</p></div></div><NiktoWorkspace /><button className="tool-secondary" onClick={() => navigate("All Tools")}>← All Tools</button></> : null}
     {page === "Tool detail" && (tool && !["nikto", "nuclei", "sqlmap", "dns", "httpx", "whatweb", "katana"].includes(tool.operation) ? <>
       <div className="tool-heading"><div><h1>{tool.name}</h1><p>{tool.category} · {operations[tool.operation]}</p></div>{tool.operation !== "reference" && <div className="panel-layout" aria-label="Panel layout"><button aria-pressed={!stacked} onClick={() => setStacked(false)} type="button">Side by side</button><button aria-pressed={stacked} onClick={() => setStacked(true)} type="button">Stacked</button></div>}</div>
       {tool.description && <p className="tool-description">{tool.description}</p>}
