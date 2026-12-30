@@ -28,7 +28,6 @@ def test_blocklist_uses_exact_hostnames(monkeypatch):
 
 
 def test_rejects_private_dns(monkeypatch):
-
     def private_dns(*args, **kwargs):
         return [(None, None, None, None, ("127.0.0.1", 0))]
 
