@@ -185,8 +185,12 @@ async def run_scan(job_id: str, request: SqlmapRequest, target: str):
             job["preflight"] = await asyncio.to_thread(preflight_target, target)
         except TargetUnreachableError as exc:
             message = str(exc)
-            job.update(status="failed", error=message, output=f"[PREFLIGHT] {message}\nSQLmap was not started.",
-                        finished_at=datetime.now(UTC).isoformat())
+            job.update(
+                status="failed",
+                error=message,
+                output=f"[PREFLIGHT] {message}\\nSQLmap was not started.",
+                finished_at=datetime.now(UTC).isoformat(),
+            )
             return
 
         output_dir = tempfile.mkdtemp(prefix=f"sqlmap-{job_id}-", dir="/tmp")
