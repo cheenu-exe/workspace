@@ -19,6 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && nuclei -version \
     && mkdir -p /opt/nuclei-templates \
     && nuclei -update-templates -ud /opt/nuclei-templates \
+    && TEMPLATE_COUNT=$(find /opt/nuclei-templates -type f \( -name '*.yaml' -o -name '*.yml' \) | wc -l) \
+    && test "$TEMPLATE_COUNT" -gt 0 \
+    && chmod -R a+rX /opt/nuclei-templates \
+    && nuclei -validate -t /opt/nuclei-templates \
     && ln -s /opt/nikto/program/nikto.pl /usr/local/bin/nikto \
     && chmod +x /opt/nikto/program/nikto.pl \
     && perl /opt/nikto/program/nikto.pl -Version \
