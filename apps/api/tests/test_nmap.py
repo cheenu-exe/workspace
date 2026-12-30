@@ -15,7 +15,14 @@ def test_validate_public_hostname(monkeypatch):
 
 @pytest.mark.parametrize(
     "target",
-    ["localhost", "printer.local", "10.0.0.5", "127.0.0.1", "example.org/24", "https://example.org"],
+    [
+        "localhost",
+        "printer.local",
+        "10.0.0.5",
+        "127.0.0.1",
+        "example.org/24",
+        "https://example.org",
+    ],
 )
 def test_rejects_invalid_or_non_public_targets(monkeypatch, target):
     monkeypatch.setattr("services.nmap.socket.getaddrinfo", public_dns)
