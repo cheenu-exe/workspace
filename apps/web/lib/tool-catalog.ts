@@ -45,6 +45,13 @@ export const curatedTools: readonly Tool[] = [
     operation: "sqlmap",
   },
   {
+    id: "nuclei",
+    name: "Nuclei",
+    description: "Template-based vulnerability detection for exact allowlisted public hosts, with JSONL findings and reports.",
+    category: "Web Security",
+    operation: "nuclei",
+  },
+  {
     id: "nikto",
     name: "Nikto",
     description: "Authorized web-server scanner with findings, raw output and downloadable reports.",
