@@ -43,3 +43,22 @@ One scan runs at a time, a maximum of two queued/running jobs is accepted, and o
 ## Deployment
 
 Changes are on feature/nikto-workspace; they do not deploy to the Render service until merged into the configured main branch. After merge, configure the allowlist in Render and allow the Docker image to rebuild. Verify the API health endpoint, then test only an allowlisted authorized host.
+
+
+# Nuclei integration
+
+Nuclei is registered as a dedicated Web Security tool. It runs a bounded template scan, parses JSONL findings, and exposes JSON and raw JSONL report downloads.
+
+## Hosted runner configuration
+
+The API Docker image installs the pinned Nuclei v3.4.10 release. Scanning is disabled unless the Render API service has NUCLEI_ALLOWED_HOSTS configured as a comma-separated list of exact public hostnames (no scheme, path, wildcard, or subdomain matching). Example: nuclei-lab.example.org. Only add systems you own or are explicitly authorized to test. The endpoint is not user-authenticated, so the exact-host allowlist is a critical access boundary. Do not configure a broad allowlist.
+
+The runner rejects targets outside that allowlist and hostnames that resolve to non-public IP addresses. It restricts Nuclei to the requested host, disables Interactsh, excludes selected high-impact template tags, and applies low concurrency and request-rate limits. DNS validation is performed before launch; it is not a substitute for network-level egress filtering or connection-time IP pinning. The scanner uses an in-memory job registry, so restarts lose active jobs and reports.
+
+## API
+
+- POST /api/tools/nuclei/scans — accepts a target URL and timeout (30–300 seconds).
+- GET /api/tools/nuclei/scans/{id} — returns job status and parsed findings.
+- GET /api/tools/nuclei/scans/{id}/report?format=json|txt — downloads parsed JSON or raw JSONL output.
+
+Nuclei findings are template matches, not automatically confirmed exploitable vulnerabilities. Review each result and validate it safely before remediation decisions.
