@@ -89,13 +89,15 @@ def parse_xml(raw: str) -> list[dict]:
             if state is None or state.get("state") != "open":
                 continue
             service = port.find("service")
-            ports.append({
-                "port": int(port.get("portid", "0")),
-                "protocol": port.get("protocol", "tcp"),
-                "service": service.get("name", "unknown") if service is not None else "unknown",
-                "product": service.get("product", "") if service is not None else "",
-                "version": service.get("version", "") if service is not None else "",
-            })
+            ports.append(
+                {
+                    "port": int(port.get("portid", "0")),
+                    "protocol": port.get("protocol", "tcp"),
+                    "service": service.get("name", "unknown") if service is not None else "unknown",
+                    "product": service.get("product", "") if service is not None else "",
+                    "version": service.get("version", "") if service is not None else "",
+                }
+            )
         hosts.append({"address": address, "ports": ports})
     return hosts
 
@@ -180,6 +182,7 @@ async def get_report(job_id: str, format: str = "json"):
         raise HTTPException(409, "The scan has not completed successfully.")
     if format == "json":
         import json
+
         content = json.dumps({key: value for key, value in job.items() if key != "xml"}, indent=2)
         return Response(
             content,
