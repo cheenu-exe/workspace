@@ -25,9 +25,7 @@ class ScanRequest(BaseModel):
 def allowed_hosts() -> set[str]:
     configured_hosts = os.getenv("NUCLEI_ALLOWED_HOSTS", "")
     return {
-        host.strip().lower().rstrip(".")
-        for host in configured_hosts.split(",")
-        if host.strip()
+        host.strip().lower().rstrip(".") for host in configured_hosts.split(",") if host.strip()
     }
 
 
@@ -67,9 +65,7 @@ def validate_target(value: str) -> str:
         "metadata.google.internal",
         "instance-data",
     }
-    if host in blocked_hosts or host.endswith(
-        (".localhost", ".local", ".internal")
-    ):
+    if host in blocked_hosts or host.endswith((".localhost", ".local", ".internal")):
         raise HTTPException(403, "This hostname is blocked.")
 
     try:
@@ -106,13 +102,9 @@ def parse_findings(output: str) -> list[dict]:
         findings.append(
             {
                 "severity": str(info.get("severity") or "info").lower(),
-                "name": str(
-                    info.get("name") or item.get("template-id") or "Nuclei finding"
-                )[:300],
+                "name": str(info.get("name") or item.get("template-id") or "Nuclei finding")[:300],
                 "template_id": str(item.get("template-id") or "")[:200],
-                "matched_at": str(
-                    item.get("matched-at") or item.get("host") or ""
-                )[:2048],
+                "matched_at": str(item.get("matched-at") or item.get("host") or "")[:2048],
                 "description": str(info.get("description") or "")[:1000],
             }
         )
@@ -202,9 +194,7 @@ async def run_scan(job_id: str, target: str, timeout: int):
 @router.post("/scans", status_code=202)
 async def create_scan(request: ScanRequest):
     target = validate_target(request.target)
-    active_jobs = sum(
-        job["status"] in {"queued", "running"} for job in JOBS.values()
-    )
+    active_jobs = sum(job["status"] in {"queued", "running"} for job in JOBS.values())
     if active_jobs >= 1:
         raise HTTPException(
             429,
@@ -253,17 +243,13 @@ async def get_report(job_id: str, format: str = "json"):
         return Response(
             json.dumps(report, indent=2),
             media_type="application/json",
-            headers={
-                "Content-Disposition": f'attachment; filename="nuclei-{job_id}.json"'
-            },
+            headers={"Content-Disposition": f'attachment; filename="nuclei-{job_id}.json"'},
         )
     if format == "txt":
         from fastapi.responses import PlainTextResponse
 
         return PlainTextResponse(
             job.get("output", ""),
-            headers={
-                "Content-Disposition": f'attachment; filename="nuclei-{job_id}.txt"'
-            },
+            headers={"Content-Disposition": f'attachment; filename="nuclei-{job_id}.txt"'},
         )
     raise HTTPException(400, "Supported report formats: json, txt.")
