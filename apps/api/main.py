@@ -4,9 +4,9 @@ from sqlalchemy import text
 
 from core.config import get_settings
 from database.session import get_engine
-from services.nuclei import router as nuclei_router
 from services.nikto import router as nikto_router
 from services.nmap import router as nmap_router
+from services.nuclei import router as nuclei_router
 from services.recon import router as recon_router
 from services.sqlmap import router as sqlmap_router
 
