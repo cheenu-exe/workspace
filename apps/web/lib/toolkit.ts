@@ -7,6 +7,7 @@ export const operations = {
   url: "Offline URL inspector",
   text: "Text statistics",
   nikto: "Remote Nikto web-server scan",
+  sqlmap: "Bounded SQL injection assessment",
   nmap: "Remote Nmap network and service scan",
   dns: "DNS record enumeration",
   httpx: "HTTP probing and response metadata",
