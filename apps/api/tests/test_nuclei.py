@@ -82,3 +82,10 @@ def test_invalid_target_is_rejected():
     with pytest.raises(HTTPException) as error:
         validate_target("file:///etc/passwd")
     assert error.value.status_code == 400
+
+
+def test_nuclei_command_does_not_use_unsupported_allow_flag(monkeypatch):
+    from services.nuclei import build_command
+
+    command = build_command("/usr/local/bin/nuclei", "https://example.org")
+    assert "-allow" not in command
