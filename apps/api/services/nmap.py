@@ -40,7 +40,7 @@ def validate_target(value: str) -> str:
         addresses = {address}
     except ValueError:
         if len(target) > 253 or not re.fullmatch(
-            r"(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*",
+            r"(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*",
             target,
         ):
             raise HTTPException(400, "Enter a valid hostname or IP address.") from None
