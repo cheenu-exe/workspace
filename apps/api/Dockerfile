@@ -6,7 +6,7 @@ WORKDIR /app
 # Nikto is not available in the configured Debian trixie package sources.
 # Install the upstream project and its Perl TLS dependencies instead.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates git perl libnet-ssleay-perl libio-socket-ssl-perl libxml-writer-perl \
+      ca-certificates git perl libnet-ssleay-perl libio-socket-ssl-perl libxml-writer-perl nmap \
     && git clone --depth 1 https://github.com/sullo/nikto.git /opt/nikto \
     && ln -s /opt/nikto/program/nikto.pl /usr/local/bin/nikto \
     && chmod +x /opt/nikto/program/nikto.pl \
