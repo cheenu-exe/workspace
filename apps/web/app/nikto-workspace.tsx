@@ -54,7 +54,7 @@ export function NiktoWorkspace() {
 
   return <div className="nikto-workspace">
     <div className="nikto-intro"><span className="nikto-mark">N</span><div><h2>Nikto Web Server Scanner</h2><p>Run an authorized web-server assessment and review the observations.</p></div></div>
-    <div className="nikto-warning">Only scan systems you own or have explicit permission to test. Hosted scans require an exact hostname in the server-side NIKTO_ALLOWED_HOSTS allowlist. The endpoint is not user-authenticated; do not allowlist domains you do not control. Private, local, reserved, and link-local IP destinations are blocked.</div>
+    <div className="nikto-warning">Only scan systems you own or have explicit permission to test. The hosted runner blocks prohibited hostnames and private, local, reserved, or link-local IP destinations. Only scan systems you own or have explicit permission to test.</div>
     <section className="nikto-panel">
       <label htmlFor="nikto-target">Target URL</label>
       <input id="nikto-target" value={target} onChange={e => setTarget(e.target.value)} placeholder="https://your-allowlisted-host.example" autoComplete="url" />
