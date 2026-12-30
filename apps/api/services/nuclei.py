@@ -25,9 +25,7 @@ class ScanRequest(BaseModel):
 def blocked_hosts() -> set[str]:
     configured_hosts = os.getenv("NUCLEI_BLOCKED_HOSTS", "")
     return {
-        host.strip().lower().rstrip(".")
-        for host in configured_hosts.split(",")
-        if host.strip()
+        host.strip().lower().rstrip(".") for host in configured_hosts.split(",") if host.strip()
     }
 
 
