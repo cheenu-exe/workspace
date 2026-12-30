@@ -13,7 +13,10 @@ def test_validate_public_hostname(monkeypatch):
     assert validate_target("example.org") == "example.org"
 
 
-@pytest.mark.parametrize("target", ["localhost", "printer.local", "10.0.0.5", "127.0.0.1", "example.org/24", "https://example.org"])
+@pytest.mark.parametrize(
+    "target",
+    ["localhost", "printer.local", "10.0.0.5", "127.0.0.1", "example.org/24", "https://example.org"],
+)
 def test_rejects_invalid_or_non_public_targets(monkeypatch, target):
     monkeypatch.setattr("services.nmap.socket.getaddrinfo", public_dns)
     with pytest.raises(HTTPException):
@@ -34,6 +37,31 @@ def test_rejects_mixed_dns_answers(monkeypatch):
 
 
 def test_parse_xml_extracts_open_services():
-    raw = """<?xml version="1.0"?><nmaprun><host><address addr="93.184.216.34" addrtype="ipv4"/><ports><port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24"/></port><port protocol="tcp" portid="80"><state state="closed"/></port></ports></host></nmaprun>"""
+    raw = """<?xml version="1.0"?>
+<nmaprun>
+  <host>
+    <address addr="93.184.216.34" addrtype="ipv4"/>
+    <ports>
+      <port protocol="tcp" portid="443">
+        <state state="open"/>
+        <service name="https" product="nginx" version="1.24"/>
+      </port>
+      <port protocol="tcp" portid="80"><state state="closed"/></port>
+    </ports>
+  </host>
+</nmaprun>"""
     hosts = parse_xml(raw)
-    assert hosts == [{"address": "93.184.216.34", "ports": [{"port": 443, "protocol": "tcp", "service": "https", "product": "nginx", "version": "1.24"}]}]
+    assert hosts == [
+        {
+            "address": "93.184.216.34",
+            "ports": [
+                {
+                    "port": 443,
+                    "protocol": "tcp",
+                    "service": "https",
+                    "product": "nginx",
+                    "version": "1.24",
+                }
+            ],
+        }
+    ]
