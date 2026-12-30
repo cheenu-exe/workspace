@@ -8,9 +8,12 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates git perl libnet-ssleay-perl libio-socket-ssl-perl libxml-writer-perl nmap \
     && git clone --depth 1 https://github.com/sullo/nikto.git /opt/nikto \
+    && git clone --depth 1 https://github.com/sqlmapproject/sqlmap.git /opt/sqlmap \
+    && ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap \
     && ln -s /opt/nikto/program/nikto.pl /usr/local/bin/nikto \
     && chmod +x /opt/nikto/program/nikto.pl \
     && perl /opt/nikto/program/nikto.pl -Version \
+    && python /opt/sqlmap/sqlmap.py --version \
     && apt-get purge -y --auto-remove git \
     && rm -rf /var/lib/apt/lists/*
 
