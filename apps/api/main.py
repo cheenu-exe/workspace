@@ -4,7 +4,7 @@ from sqlalchemy import text
 
 from core.config import get_settings
 from database.session import get_engine
-from services.nikto import router as nikto_router
+from services.nuclei import router as nuclei_router\nfrom services.nikto import router as nikto_router
 from services.nmap import router as nmap_router
 from services.recon import router as recon_router
 from services.sqlmap import router as sqlmap_router
@@ -22,7 +22,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None if production else "/api/openapi.json",
 )
-app.include_router(nikto_router)
+app.include_router(nikto_router)\napp.include_router(nuclei_router)
 app.include_router(nmap_router)
 app.include_router(recon_router)
 app.include_router(sqlmap_router)
