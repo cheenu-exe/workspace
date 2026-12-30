@@ -55,7 +55,12 @@ def validate_host(host: str) -> str:
 def target_url(value: str) -> tuple[str, str]:
     raw = value.strip()
     parsed = urlsplit(raw if "://" in raw else "https://" + raw)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+    ):
         raise HTTPException(400, "Enter a valid HTTP or HTTPS URL without credentials.")
     validate_host(parsed.hostname)
     return parsed.geturl(), parsed.hostname
@@ -123,7 +128,11 @@ async def fetch_page(client: httpx.AsyncClient, url: str) -> dict:
     validate_host(parsed.hostname or "")
     response = await client.get(url)
     content_type = response.headers.get("content-type", "")
-    body = response.text[:MAX_BODY] if "text" in content_type or "html" in content_type or not content_type else ""
+    body = (
+        response.text[:MAX_BODY]
+        if "text" in content_type or "html" in content_type or not content_type
+        else ""
+    )
     title_match = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
     return {
         "url": str(response.url),
@@ -176,14 +185,19 @@ async def run_job(job_id: str, request: ReconRequest, host: str):
                             if current in seen or level > request.depth:
                                 continue
                             parsed = urlsplit(current)
-                            if parsed.scheme not in {"http", "https"} or parsed.hostname != origin.hostname:
+                            if (
+                                parsed.scheme not in {"http", "https"}
+                                or parsed.hostname != origin.hostname
+                            ):
                                 continue
                             seen.add(current)
                             try:
                                 page = await fetch_page(client, current)
                             except (httpx.HTTPError, HTTPException):
                                 continue
-                            pages.append({key: value for key, value in page.items() if key != "body"})
+                            pages.append(
+                                {key: value for key, value in page.items() if key != "body"}
+                            )
                             if level < request.depth and "html" in page["content_type"]:
                                 links = re.findall(
                                     r'''(?:href|src)\s*=\s*["']([^"'#]+)''',
