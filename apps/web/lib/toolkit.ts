@@ -6,7 +6,7 @@ export const operations = {
   json: "JSON formatter",
   url: "Offline URL inspector",
   text: "Text statistics",
-  nikto: "Remote Nikto web-server scan",
+  nikto: "Remote Nikto web-server scan",\n  nuclei: "Template-based vulnerability detection",
   sqlmap: "Bounded SQL injection assessment",
   nmap: "Remote Nmap network and service scan",
   dns: "DNS record enumeration",
