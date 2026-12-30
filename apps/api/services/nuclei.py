@@ -89,7 +89,8 @@ def validate_target(value: str) -> str:
     if not addresses or any(not address.is_global for address in addresses):
         raise HTTPException(
             403,
-            "Targets resolving to private, local, reserved, or link-local IP addresses are blocked.",
+            "Targets resolving to private, local, reserved, or link-local IP "
+            "addresses are blocked.",
         )
     return value.strip()
 
