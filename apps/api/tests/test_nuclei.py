@@ -33,6 +33,7 @@ def test_rejects_private_dns(monkeypatch):
 
     def private_dns(*args, **kwargs):
         return [(None, None, None, None, ("127.0.0.1", 0))]
+
     monkeypatch.setattr(
         "services.nuclei.socket.getaddrinfo",
         private_dns,
