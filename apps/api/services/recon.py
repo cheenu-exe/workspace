@@ -70,9 +70,9 @@ async def dns_lookup(host: str) -> dict:
     records = {}
     for kind, family in (("A", socket.AF_INET), ("AAAA", socket.AF_INET6)):
         try:
-            records[kind] = sorted({
-                item[4][0] for item in socket.getaddrinfo(host, None, family, socket.SOCK_STREAM)
-            })
+            records[kind] = sorted(
+                {item[4][0] for item in socket.getaddrinfo(host, None, family, socket.SOCK_STREAM)}
+            )
         except socket.gaierror:
             records[kind] = []
     # DNS-over-HTTPS provides record types not exposed by the system resolver.
