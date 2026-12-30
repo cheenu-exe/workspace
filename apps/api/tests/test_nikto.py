@@ -23,18 +23,19 @@ def test_target_requires_http_scheme(monkeypatch):
 
 def test_public_target_allowed_when_not_blocklisted(monkeypatch):
     monkeypatch.setattr("services.nikto.socket.getaddrinfo", public_dns)
-    monkeypatch.delenv("NIKTO_BLOCKED_HOSTS", raising=False)
+    monkeypatch.setenv("NIKTO_ALLOWED_HOSTS", "example.org")
     assert validate_target("https://example.org") == "https://example.org"
 
 
 def test_explicit_blocklist_rejects_hostname(monkeypatch):
-    monkeypatch.setenv("NIKTO_BLOCKED_HOSTS", "example.org,blocked.example")
+    monkeypatch.setenv("NIKTO_ALLOWED_HOSTS", "blocked.example")
     with pytest.raises(HTTPException) as error:
         validate_target("https://example.org")
     assert error.value.status_code == 403
 
 
 def test_private_ip_resolution_is_rejected(monkeypatch):
+    monkeypatch.setenv("NIKTO_ALLOWED_HOSTS", "example.org")
     monkeypatch.setattr(
         "services.nikto.socket.getaddrinfo",
         lambda *args, **kwargs: [(None, None, None, None, ("10.0.0.8", 0))],
@@ -45,6 +46,7 @@ def test_private_ip_resolution_is_rejected(monkeypatch):
 
 
 def test_mixed_public_and_private_dns_answers_are_rejected(monkeypatch):
+    monkeypatch.setenv("NIKTO_ALLOWED_HOSTS", "example.org")
     monkeypatch.setattr(
         "services.nikto.socket.getaddrinfo",
         lambda *args, **kwargs: [
@@ -58,6 +60,21 @@ def test_mixed_public_and_private_dns_answers_are_rejected(monkeypatch):
 
 
 def test_local_suffix_is_rejected(monkeypatch):
+    monkeypatch.setenv("NIKTO_ALLOWED_HOSTS", "printer.local")
     with pytest.raises(HTTPException) as error:
         validate_target("http://printer.local")
+    assert error.value.status_code == 403
+
+
+def test_missing_allowlist_disables_nikto(monkeypatch):
+    monkeypatch.delenv("NIKTO_ALLOWED_HOSTS", raising=False)
+    with pytest.raises(HTTPException) as error:
+        validate_target("https://example.org")
+    assert error.value.status_code == 503
+
+
+def test_exact_allowlist_rejects_other_host(monkeypatch):
+    monkeypatch.setenv("NIKTO_ALLOWED_HOSTS", "example.org")
+    with pytest.raises(HTTPException) as error:
+        validate_target("https://other.example.org")
     assert error.value.status_code == 403
