@@ -30,9 +30,8 @@ def test_rejects_host_outside_allowlist(monkeypatch):
 
 def test_rejects_private_dns(monkeypatch):
     monkeypatch.setenv("NUCLEI_ALLOWED_HOSTS", "example.org")
-    private_dns = lambda *args, **kwargs: [
-        (None, None, None, None, ("127.0.0.1", 0))
-    ]
+    def private_dns(*args, **kwargs):
+        return [(None, None, None, None, ("127.0.0.1", 0))]
     monkeypatch.setattr(
         "services.nuclei.socket.getaddrinfo",
         private_dns,
