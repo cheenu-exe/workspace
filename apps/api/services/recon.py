@@ -200,7 +200,7 @@ async def run_job(job_id: str, request: ReconRequest, host: str):
                             )
                             if level < request.depth and "html" in page["content_type"]:
                                 links = re.findall(
-                                    r'''(?:href|src)\s*=\s*["']([^"'#]+)''',
+                                    r"""(?:href|src)\s*=\s*["']([^"'#]+)""",
                                     page["body"],
                                     re.I,
                                 )
