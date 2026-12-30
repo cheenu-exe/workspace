@@ -160,9 +160,7 @@ async def run_scan(job_id: str, target: str, timeout: int):
 
         process = None
         try:
-            template_files = list(TEMPLATE_DIR.rglob("*.yaml")) + list(
-                TEMPLATE_DIR.rglob("*.yml")
-            )
+            template_files = list(TEMPLATE_DIR.rglob("*.yaml")) + list(TEMPLATE_DIR.rglob("*.yml"))
             if not TEMPLATE_DIR.is_dir() or not template_files:
                 job.update(
                     status="failed",
