@@ -37,7 +37,8 @@ def validate_target(value: str) -> str:
     except ValueError:
         raise HTTPException(
             400,
-            "Enter an HTTP(S) URL with at least one query parameter and no credentials or fragment.",
+            "Enter an HTTP(S) URL with at least one query parameter "
+            "and no credentials or fragment.",
         ) from None
 
     host = parsed.hostname.rstrip(".").lower()
