@@ -149,7 +149,7 @@ async def run_job(job_id: str, request: ReconRequest, host: str):
                 url, _ = target_url(request.target)
                 async with httpx.AsyncClient(
                     timeout=request.timeout,
-                    follow_redirects=True,
+                    follow_redirects=False,
                     max_redirects=8,
                     headers={"User-Agent": "CheenusWorkspace-Recon/1.0"},
                 ) as client:
