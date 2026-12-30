@@ -38,6 +38,13 @@ export const curatedTools: readonly Tool[] = [
     operation: "katana",
   },
   {
+    id: "sqlmap",
+    name: "SQLmap",
+    description: "Test an authorized parameterized URL for SQL injection using conservative detection settings.",
+    category: "Web Security",
+    operation: "sqlmap",
+  },
+  {
     id: "nikto",
     name: "Nikto",
     description: "Authorized web-server scanner with findings, raw output and downloadable reports.",
