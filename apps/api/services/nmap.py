@@ -33,7 +33,10 @@ class ScanRequest(BaseModel):
 def validate_target(value: str) -> str:
     target = value.strip().rstrip(".")
     if not target or any(char in target for char in "/\\\\@?# "):
-        raise HTTPException(400, "Enter one hostname or IP address. CIDR ranges and URLs are not supported.")
+        raise HTTPException(
+            400,
+            "Enter one hostname or IP address. CIDR ranges and URLs are not supported.",
+        )
 
     try:
         address = ipaddress.ip_address(target.strip("[]"))
@@ -45,8 +48,10 @@ def validate_target(value: str) -> str:
         ):
             raise HTTPException(400, "Enter a valid hostname or IP address.") from None
         blocked = {"localhost", "metadata", "metadata.google.internal", "instance-data"}
-        if target.lower() in blocked or target.lower().endswith((".localhost", ".local", ".internal")):
-            raise HTTPException(403, "This target is blocked.")
+        if target.lower() in blocked or target.lower().endswith(
+            (".localhost", ".local", ".internal")
+        ):
+            raise HTTPException(403, "This target is blocked.") from None
         try:
             resolved = socket.getaddrinfo(target, None, type=socket.SOCK_STREAM)
             addresses = {ipaddress.ip_address(item[4][0]) for item in resolved}
@@ -56,7 +61,10 @@ def validate_target(value: str) -> str:
     if not addresses:
         raise HTTPException(400, "Target did not resolve to an IP address.")
     if any(not address.is_global for address in addresses):
-        raise HTTPException(403, "Private, local, reserved, and link-local destinations are blocked.")
+        raise HTTPException(
+            403,
+            "Private, local, reserved, and link-local destinations are blocked.",
+        )
     return target
 
 
@@ -68,7 +76,11 @@ def parse_xml(raw: str) -> list[dict]:
     hosts = []
     for host in root.findall("host"):
         address = next(
-            (item.get("addr", "") for item in host.findall("address") if item.get("addrtype") in {"ipv4", "ipv6"}),
+            (
+                item.get("addr", "")
+                for item in host.findall("address")
+                if item.get("addrtype") in {"ipv4", "ipv6"}
+            ),
             "",
         )
         ports = []
@@ -132,7 +144,10 @@ async def create_scan(request: ScanRequest):
     target = validate_target(request.target)
     active = sum(job["status"] in {"queued", "running"} for job in JOBS.values())
     if active >= 1:
-        raise HTTPException(429, "The Nmap runner is busy. Try again when the active scan finishes.")
+        raise HTTPException(
+            429,
+            "The Nmap runner is busy. Try again when the active scan finishes.",
+        )
     job_id = str(uuid.uuid4())
     JOBS[job_id] = {
         "id": job_id,
@@ -166,7 +181,15 @@ async def get_report(job_id: str, format: str = "json"):
     if format == "json":
         import json
         content = json.dumps({key: value for key, value in job.items() if key != "xml"}, indent=2)
-        return Response(content, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="nmap-{job_id}.json"'})
+        return Response(
+            content,
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="nmap-{job_id}.json"'},
+        )
     if format == "xml" and job.get("xml"):
-        return Response(job["xml"], media_type="application/xml", headers={"Content-Disposition": f'attachment; filename="nmap-{job_id}.xml"'})
+        return Response(
+            job["xml"],
+            media_type="application/xml",
+            headers={"Content-Disposition": f'attachment; filename="nmap-{job_id}.xml"'},
+        )
     raise HTTPException(400, "Unsupported report format.")
