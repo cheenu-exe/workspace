@@ -39,9 +39,7 @@ class SqlmapRequest(BaseModel):
     @model_validator(mode="after")
     def validate_scope(self):
         if not self.authorized:
-            raise ValueError(
-                "Confirm that you are authorized to test this target."
-            )
+            raise ValueError("Confirm that you are authorized to test this target.")
         if (
             len(set(self.techniques)) != len(self.techniques)
             or not set(self.techniques) <= TECHNIQUES
@@ -82,9 +80,7 @@ def validate_target(value: str) -> str:
         answers = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
         addresses = {ipaddress.ip_address(item[4][0]) for item in answers}
     except (socket.gaierror, ValueError):
-        raise HTTPException(
-            400, "Target hostname did not resolve to a valid IP."
-        ) from None
+        raise HTTPException(400, "Target hostname did not resolve to a valid IP.") from None
     if not addresses or any(not address.is_global for address in addresses):
         raise HTTPException(
             403, "Private, local, reserved and link-local targets require a private agent."
@@ -102,8 +98,12 @@ def validate_target(value: str) -> str:
 def preflight_target(target: str) -> dict:
     started = time.monotonic()
     try:
-        response = httpx.get(target, timeout=PREFLIGHT_TIMEOUT, follow_redirects=False,
-                             headers={"User-Agent": "Workspace-SQLmap-Preflight/1.0"})
+        response = httpx.get(
+            target,
+            timeout=PREFLIGHT_TIMEOUT,
+            follow_redirects=False,
+            headers={"User-Agent": "Workspace-SQLmap-Preflight/1.0"},
+        )
     except httpx.TimeoutException as exc:
         raise TargetUnreachableError(
             f"Target connection timed out during the {PREFLIGHT_TIMEOUT:g}s preflight."
@@ -121,10 +121,20 @@ def preflight_target(target: str) -> dict:
 
 def build_command(binary: str, target: str, output_dir: str, request: SqlmapRequest) -> list[str]:
     command = [
-        binary, "-u", target, f"--output-dir={output_dir}", "--batch", "--smart",
-        f"--risk={request.risk}", f"--level={request.level}", "--threads=1",
-        "--timeout=20", "--retries=2", f"--technique={request.techniques}",
-        "--flush-session", "--disable-coloring",
+        binary,
+        "-u",
+        target,
+        f"--output-dir={output_dir}",
+        "--batch",
+        "--smart",
+        f"--risk={request.risk}",
+        f"--level={request.level}",
+        "--threads=1",
+        "--timeout=20",
+        "--retries=2",
+        f"--technique={request.techniques}",
+        "--flush-session",
+        "--disable-coloring",
     ]
     if request.enumeration == "dbs":
         command.append("--dbs")
@@ -133,8 +143,17 @@ def build_command(binary: str, target: str, output_dir: str, request: SqlmapRequ
     elif request.enumeration == "columns":
         command.extend(["-D", request.database, "-T", request.table, "--columns"])
     elif request.enumeration == "preview":
-        command.extend(["-D", request.database, "-T", request.table, "--dump",
-                        "--start=1", f"--stop={request.preview_rows}"])
+        command.extend(
+            [
+                "-D",
+                request.database,
+                "-T",
+                request.table,
+                "--dump",
+                "--start=1",
+                f"--stop={request.preview_rows}",
+            ]
+        )
     return command
 
 
@@ -154,7 +173,10 @@ def parse_output(output: str) -> list[dict]:
         elif any(
             marker in lowered
             for marker in (
-                "available databases", "fetching tables", "fetching columns", "dumping table"
+                "available databases",
+                "fetching tables",
+                "fetching columns",
+                "dumping table",
             )
         ):
             findings.append({"severity": "info", "title": clean[:600]})
@@ -205,9 +227,14 @@ async def run_scan(job_id: str, request: SqlmapRequest, target: str):
             raw, _ = await asyncio.wait_for(process.communicate(), timeout=request.timeout)
             output = raw[:MAX_OUTPUT].decode("utf-8", errors="replace")
             findings = parse_output(output)
-            job.update(status="completed" if process.returncode == 0 else "failed", output=output,
-                       findings=findings, vulnerable=any(x["severity"] == "high" for x in findings),
-                       exit_code=process.returncode, finished_at=datetime.now(UTC).isoformat())
+            job.update(
+                status="completed" if process.returncode == 0 else "failed",
+                output=output,
+                findings=findings,
+                vulnerable=any(x["severity"] == "high" for x in findings),
+                exit_code=process.returncode,
+                finished_at=datetime.now(UTC).isoformat(),
+            )
             if process.returncode != 0:
                 job["error"] = "SQLmap exited with a non-zero status. Review scanner output."
         except TimeoutError:
@@ -216,11 +243,17 @@ async def run_scan(job_id: str, request: SqlmapRequest, target: str):
                 await process.wait()
             except Exception:
                 pass
-            job.update(status="timed_out", error="Scan exceeded its execution timeout.",
-                       finished_at=datetime.now(UTC).isoformat())
+            job.update(
+                status="timed_out",
+                error="Scan exceeded its execution timeout.",
+                finished_at=datetime.now(UTC).isoformat(),
+            )
         except Exception as exc:
-            job.update(status="failed", error=f"Scan failed: {type(exc).__name__}",
-                       finished_at=datetime.now(UTC).isoformat())
+            job.update(
+                status="failed",
+                error=f"Scan failed: {type(exc).__name__}",
+                finished_at=datetime.now(UTC).isoformat(),
+            )
 
 
 @router.post("/scans", status_code=202)
@@ -239,9 +272,16 @@ async def create_scan(request: SqlmapRequest):
         "table": request.table,
         "preview_rows": request.preview_rows if request.enumeration == "preview" else None,
     }
-    JOBS[job_id] = {"id": job_id, "target": target, "status": "queued",
-                    "created_at": datetime.now(UTC).isoformat(), "findings": [], "output": "",
-                    "profile": profile, "execution": "hosted"}
+    JOBS[job_id] = {
+        "id": job_id,
+        "target": target,
+        "status": "queued",
+        "created_at": datetime.now(UTC).isoformat(),
+        "findings": [],
+        "output": "",
+        "profile": profile,
+        "execution": "hosted",
+    }
     asyncio.create_task(run_scan(job_id, request, target))
     return {"id": job_id, "status": "queued"}
 
