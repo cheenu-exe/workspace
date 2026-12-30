@@ -12,8 +12,8 @@ async function readApiJson<T>(response: Response, action: string): Promise<T> {
   try {
     data = body ? JSON.parse(body) : {};
   } catch {
-    const preview = body.replace(/\\s+/g, " ").slice(0, 180);
-    const kind = contentType.includes("text/html") || /^\\s*<!doctype html|^\\s*<html/i.test(body)
+    const preview = body.replace(/\s+/g, " ").slice(0, 180);
+    const kind = contentType.includes("text/html") || /^\s*<!doctype html|^\s*<html/i.test(body)
       ? "HTML page"
       : contentType || "unknown content type";
     throw new Error(`${action}: server returned ${kind} instead of JSON (HTTP ${response.status}). Check the API route and deployment. ${preview}`);
