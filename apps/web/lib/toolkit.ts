@@ -8,6 +8,10 @@ export const operations = {
   text: "Text statistics",
   nikto: "Remote Nikto web-server scan",
   nmap: "Remote Nmap network and service scan",
+  dns: "DNS record enumeration",
+  httpx: "HTTP probing and response metadata",
+  whatweb: "Web technology fingerprinting",
+  katana: "Web crawling and endpoint discovery",
 } as const;
 export type Operation = keyof typeof operations;
 export type Tool = {
