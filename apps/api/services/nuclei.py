@@ -118,6 +118,8 @@ def build_command(binary: str, target: str) -> list[str]:
         binary,
         "-u",
         target,
+        "-t",
+        "/opt/nuclei-templates",
         "-jsonl",
         "-silent",
         "-no-interactsh",
