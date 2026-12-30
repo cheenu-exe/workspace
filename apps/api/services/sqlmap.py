@@ -39,7 +39,9 @@ class SqlmapRequest(BaseModel):
     @model_validator(mode="after")
     def validate_scope(self):
         if not self.authorized:
-            raise ValueError("Confirm that you are authorized to test this target.")
+            raise ValueError(
+                "Confirm that you are authorized to test this target."
+            )
         if len(set(self.techniques)) != len(self.techniques) or not set(self.techniques) <= TECHNIQUES:
             raise ValueError("Techniques may contain only unique B, E, U, S, T and Q values.")
         if self.enumeration in {"tables", "columns", "preview"} and not self.database:
@@ -65,7 +67,10 @@ def validate_target(value: str) -> str:
             raise ValueError
         port = parsed.port or (443 if parsed.scheme == "https" else 80)
     except ValueError:
-        raise HTTPException(400, "Enter an HTTP(S) URL with a query parameter and no credentials or fragment.") from None
+        raise HTTPException(
+            400,
+            "Enter an HTTP(S) URL with a query parameter and no credentials or fragment.",
+        ) from None
 
     host = parsed.hostname.rstrip(".").lower()
     if host in BLOCKED_HOSTS or host.endswith(BLOCKED_SUFFIXES):
@@ -74,10 +79,18 @@ def validate_target(value: str) -> str:
         answers = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
         addresses = {ipaddress.ip_address(item[4][0]) for item in answers}
     except (socket.gaierror, ValueError):
-        raise HTTPException(400, "Target hostname did not resolve to a valid IP.") from None
+        raise HTTPException(
+            400, "Target hostname did not resolve to a valid IP."
+        ) from None
     if not addresses or any(not address.is_global for address in addresses):
-        raise HTTPException(403, "Private, local, reserved and link-local targets require a private agent.")
-    blocked = {item.strip().lower() for item in os.getenv("SQLMAP_BLOCKED_HOSTS", "").split(",") if item.strip()}
+        raise HTTPException(
+            403, "Private, local, reserved and link-local targets require a private agent."
+        )
+    blocked = {
+        item.strip().lower()
+        for item in os.getenv("SQLMAP_BLOCKED_HOSTS", "").split(",")
+        if item.strip()
+    }
     if host in blocked:
         raise HTTPException(403, "Target is blocked by the SQLmap host blocklist.")
     return raw
@@ -89,9 +102,13 @@ def preflight_target(target: str) -> dict:
         response = httpx.get(target, timeout=PREFLIGHT_TIMEOUT, follow_redirects=False,
                              headers={"User-Agent": "Workspace-SQLmap-Preflight/1.0"})
     except httpx.TimeoutException as exc:
-        raise TargetUnreachableError(f"Target connection timed out during the {PREFLIGHT_TIMEOUT:g}s preflight.") from exc
+        raise TargetUnreachableError(
+            f"Target connection timed out during the {PREFLIGHT_TIMEOUT:g}s preflight."
+        ) from exc
     except httpx.RequestError as exc:
-        raise TargetUnreachableError("Target could not be reached from the scanner during preflight.") from exc
+        raise TargetUnreachableError(
+            "Target could not be reached from the scanner during preflight."
+        ) from exc
     return {"http_status": response.status_code, "latency_ms": round((time.monotonic() - started) * 1000),
             "redirect_followed": False}
 
@@ -122,9 +139,18 @@ def parse_output(output: str) -> list[dict]:
         lowered = clean.lower()
         if not clean:
             continue
-        if "is vulnerable" in lowered or "appears to be" in lowered or ("parameter:" in lowered and "injectable" in lowered):
+        if (
+            "is vulnerable" in lowered
+            or "appears to be" in lowered
+            or ("parameter:" in lowered and "injectable" in lowered)
+        ):
             findings.append({"severity": "high", "title": clean[:600]})
-        elif any(marker in lowered for marker in ("available databases", "fetching tables", "fetching columns", "dumping table")):
+        elif any(
+            marker in lowered
+            for marker in (
+                "available databases", "fetching tables", "fetching columns", "dumping table"
+            )
+        ):
             findings.append({"severity": "info", "title": clean[:600]})
         elif "testing " in lowered and ("parameter" in lowered or "payload" in lowered):
             findings.append({"severity": "info", "title": clean[:600]})
@@ -143,7 +169,11 @@ async def run_scan(job_id: str, request: SqlmapRequest, target: str):
         job["started_at"] = datetime.now(UTC).isoformat()
         binary = shutil.which("sqlmap")
         if not binary:
-            job.update(status="failed", error="SQLmap executable is not installed.", finished_at=datetime.now(UTC).isoformat())
+            job.update(
+                status="failed",
+                error="SQLmap executable is not installed.",
+                finished_at=datetime.now(UTC).isoformat(),
+            )
             return
         try:
             job["preflight"] = await asyncio.to_thread(preflight_target, target)
