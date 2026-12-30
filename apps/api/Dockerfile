@@ -29,6 +29,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY apps/api ./apps/api
-RUN useradd --system app
+RUN useradd --system --create-home --home-dir /home/app --shell /usr/sbin/nologin app \
+    && mkdir -p /home/app/.config \
+    && chown -R app:app /home/app
+ENV HOME=/home/app XDG_CONFIG_HOME=/home/app/.config
 USER app
 CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
