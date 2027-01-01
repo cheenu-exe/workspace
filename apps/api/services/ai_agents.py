@@ -111,8 +111,13 @@ def configured_model(stage: str) -> str:
 
 def _parse_json(content: str, output_model: type[BaseModel]) -> BaseModel:
     cleaned = content.strip()
-    cleaned = re.sub(r"^\`\`\`(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s*\`\`\`$", "", cleaned)
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].strip().lower() in {"```", "```json"}:
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
     try:
         return output_model.model_validate(json.loads(cleaned))
     except (json.JSONDecodeError, ValidationError) as error:
