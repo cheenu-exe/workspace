@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from pydantic import ValidationError
 from fastapi import HTTPException
 
 from services.ai_agents import (
@@ -81,7 +82,7 @@ def test_report_findings_must_remain_unverified():
 
 
 def test_assessment_requires_explicit_scope_confirmation():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         AssessmentRequest(
             target="lab.example",
             scope="Authorised lab",
