@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from core.config import get_settings
 from database.session import get_engine
+from services.ai_agents import router as ai_agents_router
 from services.nikto import router as nikto_router
 from services.nmap import router as nmap_router
 from services.nuclei import router as nuclei_router
@@ -28,6 +29,11 @@ app.include_router(nuclei_router)
 app.include_router(nmap_router)
 app.include_router(recon_router)
 app.include_router(sqlmap_router)
+
+# The AI prototype is intentionally local-development only until authentication,
+# durable jobs, and per-user isolation are implemented.
+if not production:
+    app.include_router(ai_agents_router)
 
 
 @app.get("/api/health")
